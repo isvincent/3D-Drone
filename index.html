@@ -3,7 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>無人機飛行學院</title>
+<title>無人機飛行學院｜3D 互動教學</title>
+<meta name="description" content="以 Three.js 打造的 3D 無人機互動教學場：種類、構造、飛行原理、搖桿操作、飛行前檢查、法規、氣象、電池、緊急應變與飛行練習，含文字與語音解說。">
+<meta name="theme-color" content="#0b1220">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="飛行學院">
+<meta name="application-name" content="無人機飛行學院">
+<meta property="og:title" content="無人機飛行學院｜3D 互動教學">
+<meta property="og:description" content="在瀏覽器裡走進 3D 無人機訓練場，跟著 12 個單元學習並親手駕駛訓練機。">
+<meta property="og:image" content="icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -165,6 +180,72 @@ body.practice.touch.desk #joyR{right:440px}
   body.practice.touch.desk #joyR{right:22px}
   #toasts{top:60px}
 }
+/* ===== RWD 補強 ===== */
+html,body{height:100dvh}
+#topbar{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-top:env(safe-area-inset-top);height:calc(54px + env(safe-area-inset-top))}
+#nav,#panel,#hud{top:calc(64px + env(safe-area-inset-top))}
+#install{display:none}
+#install.show{display:flex}
+#netBadge{display:none;position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;padding:4px 12px;border-radius:20px;background:#7c2d12;color:#fed7aa;font-size:12px}
+body.offline #netBadge{display:block}
+/* 中型螢幕（小筆電、橫向平板） */
+@media (min-width:861px) and (max-width:1180px){
+  #nav{width:196px}
+  #lessonList li{font-size:13px;padding:7px 8px}
+  #hud{left:214px;width:250px}
+  #panel{width:340px}
+  .lcontent{font-size:14px}
+  .ib span{display:none}
+  #info{width:min(420px,calc(100vw - 580px))}
+}
+/* 大螢幕 */
+@media (min-width:1600px){
+  #panel{width:460px}
+  .lcontent{font-size:15.5px}
+}
+@media (max-width:860px){
+  #nav,#hud{top:calc(58px + env(safe-area-inset-top))}
+  #topbar{height:calc(50px + env(safe-area-inset-top))}
+  #panel{top:auto;height:44dvh;padding-bottom:env(safe-area-inset-bottom)}
+  #info{bottom:calc(44dvh + 8px)}
+  .joy{bottom:calc(76px + env(safe-area-inset-bottom))}
+  #lessonList li{padding:10px 9px}
+  .btn{padding:9px 12px}
+}
+/* 極窄手機 */
+@media (max-width:380px){
+  .brand b{font-size:13px}
+  .logo{width:30px;height:30px}
+  .tb-right{gap:4px}
+  .ib{padding:0 6px}
+  #hud{width:190px}
+  .joy{width:104px;height:104px}
+  .joy .knob{width:46px;height:46px}
+}
+/* 手機橫向（高度矮） */
+@media (max-height:520px) and (orientation:landscape){
+  #topbar{height:44px}
+  #nav{top:50px;max-height:calc(100% - 56px)}
+  #panel{top:50px;bottom:6px;left:auto;right:6px;width:min(46vw,380px);height:auto;border-radius:14px}
+  #panel.min{height:auto;width:56px;overflow:hidden}
+  #panel.min #panelBody{display:none}
+  .grab{display:block;height:18px}
+  #hud{top:50px;width:200px}
+  #hud .hud-main b{font-size:14px}
+  #info{left:8px;right:auto;bottom:8px;width:min(48vw,420px);max-height:60vh}
+  body.pmin #info{bottom:8px}
+  .joy{width:110px;height:110px;bottom:14px}
+  body.practice.touch #joyR{right:calc(min(46vw,380px) + 18px)}
+  body.practice.touch.pmin #joyR{right:76px}
+  .scard{padding:14px;max-height:94dvh;overflow:auto}
+  .scard p,.scard ul{font-size:12.5px;line-height:1.5}
+  .scard h1{font-size:22px}
+  .scard .logo{width:44px;height:44px;font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  .toast{animation:none}
+  #nav,#panel{transition:none}
+}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -182,6 +263,7 @@ body.practice.touch.desk #joyR{right:440px}
     <button class="ib" id="btnLabels" title="顯示／隱藏標籤">🏷️<span>標籤</span></button>
     <button class="ib" id="btnVoice" title="語音朗讀開關">🗣️<span>語音</span></button>
     <button class="ib" id="btnSound" title="音效開關">🔊<span>音效</span></button>
+    <button class="ib" id="install" title="安裝為 App">📲<span>安裝</span></button>
   </div>
 </header>
 <nav id="nav"><div class="nav-h">課程單元 LESSONS</div><ol id="lessonList"></ol></nav>
@@ -209,6 +291,7 @@ body.practice.touch.desk #joyR{right:440px}
 <div id="joyL" class="joy"><span id="joyLLabel">左搖桿：油門／偏航</span><div class="knob"></div></div>
 <div id="joyR" class="joy"><span id="joyRLabel">右搖桿：俯仰／橫滾</span><div class="knob"></div></div>
 <div id="toasts"></div>
+<div id="netBadge">離線模式：使用已快取的內容</div>
 <div id="tip"></div>
 <div id="info" class="hidden"><button class="x" id="infoClose">✕</button><h3 id="infoTitle"></h3><div class="ib-body" id="infoBody"></div><div class="info-act"><button class="btn" id="infoSpeak">🔈 朗讀說明</button></div></div>
 <div id="start">
@@ -1931,6 +2014,7 @@ function goLesson(i) {
   if (L.mount) L.mount(body);
   drawWhiteboard(L);
   visited.add(i);
+  try { history.replaceState(null, '', '#lesson-' + i); } catch (e) {}
   [...$('#lessonList').children].forEach((li, k) => { li.classList.toggle('active', k === i); li.classList.toggle('done', visited.has(k)); });
   if (isSmall()) { $('#panel').classList.toggle('min', i === 11); document.body.classList.toggle('pmin', i === 11); }
   if (autoRead && i !== 12 && i !== 5) readLesson();
@@ -2040,10 +2124,16 @@ function makeJoy(el, st) {
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
 makeJoy($('#joyL'), joy.L); makeJoy($('#joyR'), joy.R);
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight);
+function onResize() {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
+  renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight);
   document.body.classList.toggle('desk', !isSmall());
-});
+  if (!isSmall()) { $('#panel').classList.remove('min'); document.body.classList.remove('pmin'); $('#nav').classList.remove('open'); }
+}
+addEventListener('resize', onResize);
+addEventListener('orientationchange', () => setTimeout(onResize, 250));
+if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
 
 /* HUD 文字 */
 const hEls = ['hAlt', 'hSpd', 'hBat', 'hVs', 'hHdg', 'hDist', 'hSat', 'hMode', 'hVolt', 'hudStatus'].reduce((o, k) => (o[k] = document.getElementById(k), o), {});
@@ -2129,8 +2219,33 @@ const go = $('#goBtn'); go.disabled = false; go.textContent = '進入學院 ▶'
 go.onclick = async () => {
   $('#start').style.display = 'none';
   await Sound.init(); Sound.setOn(true);
-  goLesson(0);
+  const m = location.hash.match(/^#lesson-(\d+)$/), n = m ? +m[1] : 0;
+  goLesson(n >= 0 && n < LESSONS.length ? n : 0);
 };
+
+/* ============================== PWA ============================== */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing; if (!nw) return;
+        nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('🔄 有新版本可用，重新整理頁面即可更新', 'ok'); });
+      });
+    }).catch(err => console.warn('Service Worker 註冊失敗', err));
+  });
+}
+let deferredPrompt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('#install').classList.add('show'); });
+$('#install').onclick = async () => {
+  if (!deferredPrompt) return; deferredPrompt.prompt();
+  const r = await deferredPrompt.userChoice; deferredPrompt = null; $('#install').classList.remove('show');
+  if (r.outcome === 'accepted') toast('✔ 已安裝到裝置，可從主畫面開啟', 'ok');
+};
+addEventListener('appinstalled', () => { $('#install').classList.remove('show'); });
+const setNet = () => document.body.classList.toggle('offline', !navigator.onLine);
+addEventListener('online', () => { setNet(); toast('已恢復網路連線', 'ok'); });
+addEventListener('offline', () => { setNet(); toast('目前離線，將使用已快取的內容', 'warn'); });
+setNet();
 </script>
 </body>
 </html>
