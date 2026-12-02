@@ -1,0 +1,2136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>無人機飛行學院</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--panel:rgba(10,18,32,.86);--line:rgba(125,190,255,.2);--txt:#e8f0fa;--mut:#9db1c7;--acc:#38bdf8;--acc2:#f59e0b;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:var(--txt);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+#scene{position:fixed;inset:0}
+#scene canvas{display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+#topbar{position:fixed;top:0;left:0;right:0;height:54px;display:flex;align-items:center;gap:10px;padding:0 12px;background:linear-gradient(180deg,rgba(6,12,24,.94),rgba(6,12,24,.72));backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:30}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#38bdf8,#f59e0b);font-size:18px;color:#08111f;font-weight:900}
+.brand b{font-size:16px;letter-spacing:.05em;display:block;white-space:nowrap}
+.brand small{color:var(--mut);font-size:11px;white-space:nowrap}
+.tb-right{margin-left:auto;display:flex;gap:6px}
+.ib{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt);border-radius:10px;height:36px;padding:0 10px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;white-space:nowrap}
+.ib:hover{background:rgba(56,189,248,.2)}
+.ib.off{opacity:.45}
+#navToggle{display:none}
+#nav{position:fixed;top:64px;left:10px;width:224px;max-height:calc(100% - 74px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;z-index:25;backdrop-filter:blur(10px);padding:8px;transition:transform .3s}
+.nav-h{font-size:12px;color:var(--mut);padding:4px 8px 8px;letter-spacing:.1em}
+#lessonList{list-style:none;margin:0;padding:0}
+#lessonList li{display:flex;gap:8px;align-items:center;padding:8px 9px;border-radius:10px;cursor:pointer;font-size:14px;color:#cfe0f2;margin-bottom:2px}
+#lessonList li:hover{background:rgba(255,255,255,.06)}
+#lessonList li .n{font-size:11px;color:var(--mut);width:18px;text-align:right}
+#lessonList li .ic{width:22px;text-align:center}
+#lessonList li .ck{margin-left:auto;color:var(--ok);font-size:12px;opacity:0}
+#lessonList li.done .ck{opacity:1}
+#lessonList li.active{background:linear-gradient(90deg,rgba(56,189,248,.3),rgba(56,189,248,.05));color:#fff}
+#panel{position:fixed;top:64px;right:10px;width:410px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;z-index:25;display:flex;flex-direction:column;backdrop-filter:blur(10px);transition:height .3s}
+.grab{display:none}
+#panelBody{overflow:auto;padding:14px 16px 18px;flex:1;-webkit-overflow-scrolling:touch}
+.lh{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.licon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,rgba(56,189,248,.35),rgba(245,158,11,.3));flex:none}
+.lh small{color:var(--acc);font-size:12px;letter-spacing:.1em}
+.lh h2{margin:2px 0 0;font-size:20px;line-height:1.3}
+.lctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+.btn{background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.45);color:#e0f4ff;border-radius:9px;padding:7px 11px;font-size:13px;cursor:pointer}
+.btn:hover{background:rgba(56,189,248,.32)}
+.btn.warm{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.5);color:#fff2d6}
+.btn.warm:hover{background:rgba(245,158,11,.32)}
+.btn.red{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.5);color:#ffe1e1}
+.btn.on{background:rgba(34,197,94,.3);border-color:rgba(34,197,94,.7)}
+.btn.ghost{background:transparent}
+select.btn{appearance:none;padding-right:10px}
+select.btn option{background:#0b1626}
+.lact{background:rgba(255,255,255,.04);border:1px dashed var(--line);border-radius:12px;padding:10px;margin:4px 0 12px}
+.lact h5{margin:0 0 8px;font-size:12px;color:var(--acc2);letter-spacing:.1em;font-weight:700}
+.lact .row{display:flex;flex-wrap:wrap;gap:6px}
+.lcontent{font-size:14.5px;line-height:1.75;color:#dbe6f3}
+.lcontent h4{margin:14px 0 4px;color:#7dd3fc;font-size:15px}
+.lcontent p{margin:6px 0}
+.lcontent ul,.lcontent ol{padding-left:20px;margin:6px 0}
+.lcontent li{margin:3px 0}
+.lcontent b{color:#fff}
+.tip{background:rgba(56,189,248,.1);border-left:3px solid var(--acc);padding:8px 10px;border-radius:6px}
+.warn{background:rgba(239,68,68,.12);border-left:3px solid var(--bad);padding:8px 10px;border-radius:6px}
+.lnav{display:flex;justify-content:space-between;margin-top:16px;gap:8px}
+.sticks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.stick{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:13px}
+.stick .pad{width:86px;height:86px;margin:6px auto;border-radius:50%;border:2px solid rgba(125,190,255,.4);position:relative;background:radial-gradient(circle,rgba(56,189,248,.15),transparent 70%)}
+.stick .pad i{position:absolute;font-style:normal;font-size:11px;color:#fde68a;white-space:nowrap}
+.stick .pad i.u{top:-2px;left:50%;transform:translate(-50%,-100%)}
+.stick .pad i.d{bottom:-2px;left:50%;transform:translate(-50%,100%)}
+.stick .pad i.l{left:-4px;top:50%;transform:translate(-100%,-50%)}
+.stick .pad i.r{right:-4px;top:50%;transform:translate(100%,-50%)}
+.stick .pad:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#38bdf8;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 10px #38bdf8}
+.stick b{display:block;margin-bottom:16px}
+.stick .wrap{padding:16px 30px}
+table.keys{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+table.keys td{border-bottom:1px solid var(--line);padding:5px 4px}
+kbd{background:#1e293b;border:1px solid #475569;border-bottom-width:3px;border-radius:5px;padding:1px 6px;font-size:12px;font-family:inherit;color:#fff}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.chk:hover{background:rgba(255,255,255,.05)}
+.chk input{width:20px;height:20px;accent-color:#22c55e;flex:none;margin-top:3px}
+.chk.on{border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.08)}
+.prog{height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}
+.prog>div{height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);width:0;transition:width .3s}
+.qopt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);font-size:14px;cursor:pointer}
+.qopt:hover{background:rgba(56,189,248,.14)}
+.qopt.right{background:rgba(34,197,94,.22);border-color:#22c55e}
+.qopt.wrong{background:rgba(239,68,68,.22);border-color:#ef4444}
+.qexp{margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.06);font-size:13.5px}
+#hud{position:fixed;left:244px;top:64px;width:286px;background:var(--panel);border:1px solid var(--line);border-radius:14px;z-index:20;backdrop-filter:blur(10px);padding:8px 10px;font-size:12px}
+.hud-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.hud-h b{font-size:13px}
+.hud-h button{background:none;border:none;color:var(--mut);cursor:pointer;font-size:14px}
+.hud-main{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.hud-main div{background:rgba(255,255,255,.05);border-radius:9px;padding:4px 6px}
+.hud-main small{display:block;color:var(--mut);font-size:11px}
+.hud-main b{font-size:19px;font-variant-numeric:tabular-nums;color:#fff}
+.hud-main i{font-style:normal;color:var(--mut);font-size:11px;margin-left:2px}
+.hud-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;margin-top:6px}
+.hud-grid span{color:var(--mut)}
+.hud-grid b{color:#e2f2ff;font-variant-numeric:tabular-nums;font-weight:500}
+#hudCanvas{width:100%;height:auto;display:block;margin-top:6px;border-radius:9px;background:rgba(0,0,0,.25)}
+#hud.collapsed .hud-more{display:none}
+#hudStatus{margin-top:6px;padding:4px 8px;border-radius:8px;background:rgba(56,189,248,.12);color:#bae6fd;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.joy{position:fixed;bottom:26px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.18),rgba(10,18,32,.55));border:2px solid rgba(125,190,255,.45);z-index:22;display:none;touch-action:none;user-select:none}
+.joy .knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7dd3fc,#0284c7);transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.joy span{position:absolute;top:-22px;left:0;right:0;text-align:center;font-size:12px;color:#e2f2ff;text-shadow:0 1px 3px #000}
+#joyL{left:22px}#joyR{right:22px}
+body.practice.touch .joy{display:block}
+body.practice.touch.desk #joyR{right:440px}
+#toasts{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(92vw,460px)}
+.toast{padding:9px 14px;border-radius:12px;background:rgba(10,18,32,.92);border:1px solid var(--line);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:tin .3s ease;text-align:center}
+.toast.warn{border-color:rgba(245,158,11,.7);color:#fde68a}
+.toast.bad{border-color:rgba(239,68,68,.8);color:#fecaca}
+.toast.ok{border-color:rgba(34,197,94,.8);color:#bbf7d0}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+#info{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(480px,calc(100vw - 680px));min-width:300px;background:var(--panel);border:1px solid rgba(245,158,11,.5);border-radius:14px;z-index:26;padding:12px 14px;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.4);max-height:44vh;overflow:auto}
+#info.hidden{display:none}
+#info h3{margin:0 30px 6px 0;font-size:16px;color:#fde68a}
+#info .ib-body{font-size:14px;line-height:1.7;color:#dbe6f3}
+#info .ib-body ul{padding-left:18px;margin:4px 0}
+#info .x{position:absolute;right:8px;top:8px;background:none;border:none;color:var(--mut);font-size:16px;cursor:pointer}
+#info .info-act{margin-top:8px}
+#tip{position:fixed;z-index:35;pointer-events:none;padding:4px 9px;border-radius:8px;background:rgba(10,18,32,.9);border:1px solid var(--line);font-size:12px;display:none;white-space:nowrap}
+.poi{pointer-events:auto;cursor:pointer;padding:3px 9px;border-radius:20px;background:rgba(8,16,30,.78);border:1px solid rgba(125,190,255,.5);color:#e0f2fe;font-size:12px;white-space:nowrap;transform:translateY(-6px);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.poi:hover{background:rgba(245,158,11,.85);color:#111}
+.poi.person{border-color:rgba(245,158,11,.6);background:rgba(40,24,6,.75);color:#fde68a}
+.plabel{pointer-events:auto;cursor:pointer;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.92);color:#0b1220;font-size:12px;font-weight:700;border-left:3px solid #f97316;white-space:nowrap}
+.plabel:hover{background:#fde68a}
+.flabel{padding:2px 7px;border-radius:6px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000}
+.glabel{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;font-size:14px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.mlabel{font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.bubble{max-width:240px;padding:8px 11px;border-radius:12px;background:#fff;color:#111827;font-size:13px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.35);position:relative;transform:translateY(-10px);display:none}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.bubble b{color:#c2410c}
+#start{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(8,16,30,.55),rgba(4,8,16,.92));padding:16px}
+.scard{max-width:560px;width:100%;background:rgba(10,18,32,.92);border:1px solid var(--line);border-radius:20px;padding:26px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.scard .logo{width:64px;height:64px;font-size:32px;margin:0 auto 10px;border-radius:18px}
+.scard h1{margin:6px 0;font-size:28px;letter-spacing:.08em}
+.scard p{color:#c7d6e8;line-height:1.7;font-size:14.5px}
+.scard ul{text-align:left;color:#c7d6e8;font-size:13.5px;line-height:1.8;margin:10px auto;max-width:440px;padding-left:20px}
+.go{margin-top:12px;font-size:17px;padding:12px 30px;border-radius:14px;border:none;cursor:pointer;background:linear-gradient(135deg,#38bdf8,#f59e0b);color:#08111f;font-weight:900;letter-spacing:.1em}
+.go:disabled{opacity:.5}
+#loadMsg{font-size:12px;color:var(--mut);margin-top:10px}
+@media (max-width:860px){
+  #topbar{height:50px;padding:0 8px;gap:6px}
+  .brand small{display:none}
+  .brand b{font-size:14px}
+  .ib span{display:none}
+  .ib{padding:0 8px;height:34px}
+  #navToggle{display:flex}
+  #nav{top:58px;transform:translateX(-115%);width:240px}
+  #nav.open{transform:none}
+  #panel{top:auto;left:0;right:0;bottom:0;width:auto;height:44vh;border-radius:16px 16px 0 0}
+  #panel.min{height:58px}
+  .grab{display:block;width:100%;height:22px;cursor:pointer;position:relative;flex:none}
+  .grab:after{content:"";position:absolute;left:50%;top:8px;width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);transform:translateX(-50%)}
+  #panelBody{padding:2px 14px 14px}
+  #hud{left:8px;top:58px;width:220px;padding:6px 8px}
+  .hud-main b{font-size:15px}
+  #info{width:auto;left:8px;right:8px;transform:none;bottom:calc(44vh + 8px);min-width:0}
+  body.pmin #info{bottom:66px}
+  .joy{width:120px;height:120px;bottom:76px}
+  body.practice.touch.desk #joyR{right:22px}
+  #toasts{top:60px}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
+</head>
+<body>
+<div id="scene"></div>
+<header id="topbar">
+  <button id="navToggle" class="ib" title="課程單元">☰</button>
+  <div class="brand"><span class="logo">✈</span><div><b>無人機飛行學院</b><small>Drone Academy · 3D 互動教學場</small></div></div>
+  <div class="tb-right">
+    <button class="ib" id="btnHome" title="回到全景">🏠<span>全景</span></button>
+    <button class="ib" id="btnCam" title="切換視角">🎥<span id="camLabel">自由視角</span></button>
+    <button class="ib" id="btnLabels" title="顯示／隱藏標籤">🏷️<span>標籤</span></button>
+    <button class="ib" id="btnVoice" title="語音朗讀開關">🗣️<span>語音</span></button>
+    <button class="ib" id="btnSound" title="音效開關">🔊<span>音效</span></button>
+  </div>
+</header>
+<nav id="nav"><div class="nav-h">課程單元 LESSONS</div><ol id="lessonList"></ol></nav>
+<aside id="panel"><div class="grab" id="grab"></div><div id="panelBody"></div></aside>
+<div id="hud">
+  <div class="hud-h"><b>📟 訓練機儀表板</b><button id="hudToggle" title="展開/收合">▾</button></div>
+  <div class="hud-main">
+    <div><small>高度 ALT</small><b id="hAlt">0.0</b><i>m</i></div>
+    <div><small>速度 SPD</small><b id="hSpd">0.0</b><i>m/s</i></div>
+    <div><small>電池 BAT</small><b id="hBat">100</b><i>%</i></div>
+  </div>
+  <div class="hud-more">
+    <div class="hud-grid">
+      <div><span>垂直</span> <b id="hVs">0.0</b></div>
+      <div><span>航向</span> <b id="hHdg">000°</b></div>
+      <div><span>距離</span> <b id="hDist">0 m</b></div>
+      <div><span>衛星</span> <b id="hSat">18</b></div>
+      <div><span>模式</span> <b id="hMode">GPS</b></div>
+      <div><span>電壓</span> <b id="hVolt">25.2V</b></div>
+    </div>
+    <canvas id="hudCanvas" width="560" height="200"></canvas>
+  </div>
+  <div id="hudStatus">自動巡航示範中</div>
+</div>
+<div id="joyL" class="joy"><span id="joyLLabel">左搖桿：油門／偏航</span><div class="knob"></div></div>
+<div id="joyR" class="joy"><span id="joyRLabel">右搖桿：俯仰／橫滾</span><div class="knob"></div></div>
+<div id="toasts"></div>
+<div id="tip"></div>
+<div id="info" class="hidden"><button class="x" id="infoClose">✕</button><h3 id="infoTitle"></h3><div class="ib-body" id="infoBody"></div><div class="info-act"><button class="btn" id="infoSpeak">🔈 朗讀說明</button></div></div>
+<div id="start">
+  <div class="scard">
+    <div class="logo">✈</div>
+    <h1>無人機飛行學院</h1>
+    <p>走進一座立體的無人機訓練場：有起降坪、障礙門、地面控制站、機庫、氣象站、植保農田與物流投遞點。跟著 12 個單元學習無人機的種類、構造、飛行原理、操控、法規、氣象、電池與緊急應變，最後親手駕駛訓練機穿越障礙門！</p>
+    <ul>
+      <li>🖱️ 桌機：左鍵拖曳旋轉、滾輪縮放、右鍵拖曳平移</li>
+      <li>📱 手機：單指旋轉、雙指縮放／平移</li>
+      <li>👆 點擊人物會對話，點擊建築與設備有解說</li>
+      <li>🏠 隨時按「全景」回到鳥瞰視角；🗣️ 可開關語音朗讀</li>
+    </ul>
+    <button class="go" id="goBtn" disabled>載入中…</button>
+    <div id="loadMsg">正在建立 3D 場景</div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+/* ============================== 基礎工具 ============================== */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
+const damp = (k, dt) => 1 - Math.exp(-k * dt);
+const FONT = '"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
+const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+const isSmall = () => innerWidth <= 860;
+if (isTouch) document.body.classList.add('touch');
+if (!isSmall()) document.body.classList.add('desk');
+
+/* ============================== 渲染器與場景 ============================== */
+const wrap = $('#scene');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+wrap.appendChild(renderer.domElement);
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(innerWidth, innerHeight);
+labelRenderer.domElement.id = 'labels';
+wrap.appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+const FOG_CLEAR = new THREE.Color(0xcfe5f3), FOG_RAIN = new THREE.Color(0x9aa7b2);
+scene.fog = new THREE.Fog(FOG_CLEAR.clone(), 160, 520);
+scene.background = new THREE.Color(0xa9d3f0);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 2000);
+const HOME_VIEW = { pos: V(46, 34, 64), target: V(-2, 2, 2) };
+camera.position.copy(HOME_VIEW.pos);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME_VIEW.target);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 1.2;
+controls.maxDistance = 360;
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+
+/* 天空 */
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1200, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { top: { value: new THREE.Color(0x2f7fd0) }, bottom: { value: new THREE.Color(0xd9ecf7) }, sun: { value: V(0.5, 0.7, 0.4).normalize() } },
+  vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform vec3 top; uniform vec3 bottom; uniform vec3 sun; varying vec3 vP;
+    void main(){ float h = clamp(vP.y,0.0,1.0); vec3 c = mix(bottom, top, pow(h,0.5));
+      float s = max(dot(normalize(vP), sun),0.0); c += vec3(1.0,0.9,0.7)*pow(s,200.0)*1.5 + vec3(1.0,0.85,0.6)*pow(s,8.0)*0.15;
+      gl_FragColor = vec4(c,1.0); }`
+}));
+sky.renderOrder = -1;
+scene.add(sky);
+
+/* 光源 */
+const hemi = new THREE.HemisphereLight(0xd6ecff, 0x4b5f2c, 1.05);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
+sun.position.set(90, 130, 70);
+sun.castShadow = true;
+sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 10, far: 420 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.add(sun);
+scene.add(sun.target);
+
+/* 幾何與材質小工具 */
+function M(color, o = {}) { return new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.75, metalness: 0.05 }, o)); }
+function mesh(geo, mat, cast = true, recv = true) { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = recv; return m; }
+const Box = (w, h, d, mat) => mesh(new THREE.BoxGeometry(w, h, d), mat);
+const Cyl = (rt, rb, h, mat, seg = 16) => mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+const Sph = (r, mat, ws = 16, hs = 12) => mesh(new THREE.SphereGeometry(r, ws, hs), mat);
+function put(parent, obj, x = 0, y = 0, z = 0) { obj.position.set(x, y, z); parent.add(obj); return obj; }
+const _up = V(0, 1, 0);
+function rod(a, b, r, mat, seg = 8) {
+  const d = V().subVectors(b, a); const m = Cyl(r, r, d.length(), mat, seg);
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(_up, d.clone().normalize()); return m;
+}
+function canvasTex(w, h, draw, repeat) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+function Screen(w, h, pw, ph, transparent = false) {
+  const c = document.createElement('canvas'); c.width = pw; c.height = ph; const ctx = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent, toneMapped: false }));
+  return { c, ctx, tex, mesh: m, w: pw, h: ph };
+}
+function Monitor(w, h, pw, ph, frameColor = 0x15181d) {
+  const g = new THREE.Group(); const frame = Box(w + 0.1, h + 0.1, 0.07, M(frameColor, { roughness: .4, metalness: .4 }));
+  g.add(frame); const s = Screen(w, h, pw, ph); s.mesh.position.z = 0.037; g.add(s.mesh); return { group: g, s };
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+/* 互動與標籤 */
+const clickables = [];
+function makeClickable(obj, info) { obj.userData.info = info; obj.traverse(o => { if (o.isMesh) { o.userData.clickRoot = obj; clickables.push(o); } }); }
+function makeLabel(text, cls, onclick) {
+  const d = document.createElement('div'); d.className = cls; d.innerHTML = text;
+  if (onclick) { d.style.pointerEvents = 'auto'; d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('click', e => { e.stopPropagation(); onclick(); }); }
+  return new CSS2DObject(d);
+}
+const poiLabels = [];
+let labelsOn = true;
+function addPOI(parent, text, pos, info, cls = 'poi') {
+  const l = makeLabel(text, cls, () => { focusPOI(info); });
+  l.position.copy(pos); parent.add(l); poiLabels.push(l); info.labelObj = l; return l;
+}
+
+/* ============================== 地面與環境 ============================== */
+const grassTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#6a9440'; g.fillRect(0, 0, w, h);
+  const cs = ['#5d8a37', '#79a44a', '#6f9a3f', '#86b055', '#557f31', '#8fb85c'];
+  for (let i = 0; i < 6000; i++) { g.fillStyle = cs[i % cs.length]; g.globalAlpha = .3 + Math.random() * .45; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 2 + Math.random() * 4); }
+}, [170, 170]);
+const ground = mesh(new THREE.PlaneGeometry(1600, 1600), M(0xffffff, { map: grassTex, roughness: 1 }), false, true);
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+const lawnTex = canvasTex(512, 512, (g, w, h) => {
+  for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#78aa4a' : '#6a9a3e'; g.fillRect(i * w / 16, 0, w / 16 + 1, h); }
+  for (let i = 0; i < 9000; i++) { g.fillStyle = Math.random() > .5 ? '#5b8a33' : '#8dbb5b'; g.globalAlpha = .25; g.fillRect(Math.random() * w, Math.random() * h, 1, 3); }
+});
+const lawn = mesh(new THREE.CircleGeometry(74, 96), M(0xffffff, { map: lawnTex, roughness: 1 }), false, true);
+lawn.rotation.x = -Math.PI / 2; lawn.position.y = 0.01; scene.add(lawn);
+
+const concreteTex = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#bdbab3'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 14000; i++) { g.fillStyle = Math.random() > .5 ? '#a9a59d' : '#cfccc5'; g.globalAlpha = .35; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+  g.globalAlpha = 1; g.strokeStyle = '#8f8b84'; g.lineWidth = 2;
+  for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); }
+});
+const apron = mesh(new THREE.PlaneGeometry(30, 30), M(0xffffff, { map: concreteTex, roughness: .95 }), false, true);
+apron.rotation.x = -Math.PI / 2; apron.position.y = 0.02; scene.add(apron);
+const padTex = canvasTex(512, 512, (g, w, h) => {
+  g.clearRect(0, 0, w, h);
+  g.strokeStyle = '#facc15'; g.lineWidth = 26; g.beginPath(); g.arc(256, 256, 220, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#ffffff'; g.fillRect(150, 120, 52, 272); g.fillRect(310, 120, 52, 272); g.fillRect(150, 230, 212, 52);
+  g.fillStyle = '#facc15'; g.font = `900 34px ${FONT}`; g.textAlign = 'center'; g.fillText('HOME 返航點', 256, 450);
+});
+const pad = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshStandardMaterial({ map: padTex, transparent: true, roughness: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+pad.rotation.x = -Math.PI / 2; pad.position.y = 0.03; pad.receiveShadow = true; scene.add(pad);
+
+/* 環狀道路 */
+const road = mesh(new THREE.RingGeometry(75, 81, 180), M(0x3a3e44, { roughness: .95 }), false, true);
+road.rotation.x = -Math.PI / 2; road.position.y = 0.015; scene.add(road);
+{
+  const n = 80, dash = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4, 0.02, 0.18), M(0xf1f1e6), n);
+  const o = new THREE.Object3D();
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; o.position.set(Math.cos(a) * 78, 0.025, Math.sin(a) * 78); o.rotation.set(0, -a + Math.PI / 2, 0); o.updateMatrix(); dash.setMatrixAt(i, o.matrix); }
+  scene.add(dash);
+}
+/* 飛行區界線錐 */
+{
+  const n = 36, cone = new THREE.InstancedMesh(new THREE.ConeGeometry(0.22, 0.6, 10), M(0xff6a00, { roughness: .5 }), n);
+  const o = new THREE.Object3D();
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; o.position.set(Math.cos(a) * 34, 0.3, Math.sin(a) * 34); o.updateMatrix(); cone.setMatrixAt(i, o.matrix); }
+  cone.castShadow = true; scene.add(cone);
+}
+/* 樹木（實例化） */
+{
+  const N = 170, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.34, 3, 7), M(0x6b4a2f), N);
+  const pine = new THREE.InstancedMesh(new THREE.ConeGeometry(2.3, 6, 8), M(0xffffff, { roughness: .9 }), N);
+  const round = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.6, 1), M(0xffffff, { roughness: .9, flatShading: true }), N);
+  const o = new THREE.Object3D(); let ip = 0, ir = 0; const col = new THREE.Color();
+  for (let i = 0; i < N; i++) {
+    let a = Math.random() * Math.PI * 2, r = rand(90, 230); if (i < 26) { a = rand(-2.0, -1.15); r = rand(60, 72); }
+    const x = Math.cos(a) * r, z = Math.sin(a) * r, s = rand(0.8, 1.5);
+    o.position.set(x, 1.5 * s, z); o.scale.set(s, s, s); o.rotation.set(0, Math.random() * 6, 0); o.updateMatrix(); trunk.setMatrixAt(i, o.matrix);
+    if (Math.random() < .5) { o.position.set(x, (3 + 2.6) * s, z); o.updateMatrix(); pine.setMatrixAt(ip, o.matrix); pine.setColorAt(ip++, col.setHSL(rand(.27, .33), rand(.35, .5), rand(.2, .3))); }
+    else { o.position.set(x, (3 + 1.9) * s, z); o.updateMatrix(); round.setMatrixAt(ir, o.matrix); round.setColorAt(ir++, col.setHSL(rand(.22, .3), rand(.4, .55), rand(.28, .38))); }
+  }
+  pine.count = ip; round.count = ir;
+  [trunk, pine, round].forEach(m => { m.castShadow = true; m.receiveShadow = true; scene.add(m); });
+}
+
+/* ============================== 風與天氣 ============================== */
+const wind = { base: 3, dirBase: 0.7, speed: 3, dir: 0.7, vec: V() };
+const weather = { rain: false, temp: 26, hum: 66, press: 1012, kp: 2, vis: 10 };
+function updateWind(t) {
+  wind.speed = Math.max(0, wind.base * (1 + 0.22 * Math.sin(t * 0.7) + 0.12 * Math.sin(t * 2.1 + 1)));
+  wind.dir = wind.dirBase + 0.25 * Math.sin(t * 0.05) + 0.07 * Math.sin(t * 0.6);
+  wind.vec.set(Math.cos(wind.dir), 0, Math.sin(wind.dir)).multiplyScalar(wind.speed);
+}
+const beaufort = ms => { const t = [0.3, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7]; let i = 0; while (i < t.length && ms >= t[i]) i++; return i; };
+const bearingOf = (x, z) => { let b = Math.atan2(x, -z) * 180 / Math.PI; return (b + 360) % 360; };
+const compass16 = b => ['北', '北北東', '東北', '東北東', '東', '東南東', '東南', '南南東', '南', '南南西', '西南', '西南西', '西', '西北西', '西北', '北北西'][Math.round(b / 22.5) % 16];
+
+/* ============================== 障礙門 ============================== */
+const gateDefs = [
+  { c: V(0, 5, -22), d: V(1, 0, 0), color: 0xef4444, css: '#ef4444' },
+  { c: V(22, 6, 0), d: V(0, 0, 1), color: 0xf59e0b, css: '#f59e0b' },
+  { c: V(0, 4, 22), d: V(-1, 0, 0), color: 0x22c55e, css: '#22c55e' },
+  { c: V(-22, 6, 0), d: V(0, 0, -1), color: 0x3b82f6, css: '#3b82f6' },
+];
+const gates = gateDefs.map((gd, i) => {
+  const g = new THREE.Group(); g.position.set(gd.c.x, 0, gd.c.z); g.rotation.y = Math.atan2(gd.d.x, gd.d.z); scene.add(g);
+  const mat = M(gd.color, { emissive: gd.color, emissiveIntensity: 0.25, roughness: .4 });
+  const postM = M(0xe5e7eb, { roughness: .5 });
+  const H = gd.c.y + 2.2;
+  for (const s of [-1, 1]) { put(g, Cyl(0.12, 0.14, H, postM, 10), s * 2.15, H / 2, 0); put(g, Cyl(0.3, 0.35, 0.3, M(0x374151)), s * 2.15, 0.15, 0); }
+  put(g, Box(4.5, 0.22, 0.22, mat), 0, gd.c.y + 2.1, 0);
+  put(g, Box(4.5, 0.22, 0.22, mat), 0, gd.c.y - 2.1, 0);
+  for (const s of [-1, 1]) put(g, Box(0.22, 4.2, 0.22, mat), s * 2.15, gd.c.y, 0);
+  const flag = put(g, mesh(new THREE.PlaneGeometry(0.8, 0.5), new THREE.MeshStandardMaterial({ color: gd.color, side: THREE.DoubleSide })), 2.55, H - 0.3, 0);
+  const lbl = makeLabel(String(i + 1), 'glabel'); lbl.element.style.background = gd.css; lbl.position.set(0, gd.c.y + 2.9, 0); g.add(lbl);
+  const arrow = put(g, mesh(new THREE.ConeGeometry(0.6, 1.2, 4), M(0xfde047, { emissive: 0xfde047, emissiveIntensity: .8 })), 0, gd.c.y + 4.2, 0);
+  arrow.rotation.x = Math.PI; arrow.visible = false;
+  makeClickable(g, { title: `${i + 1} 號障礙門`, html: `<p>訓練場共有四道彩色障礙門，開口 4 × 4 公尺，高度 ${gd.c.y} 公尺。</p><p>練習穿越障礙門可以訓練<b>高度控制、方向判斷與精準打桿</b>，也是許多術科考試「水平 8 字」與「定點航線」項目的基礎能力。</p>` });
+  return { ...gd, group: g, mat, flag, arrow, flash: 0 };
+});
+
+/* ============================== 建築：教學大樓 ============================== */
+function windowTex(cols, rows, w, h) {
+  return canvasTex(w, h, (g) => {
+    g.fillStyle = '#e8e3d8'; g.fillRect(0, 0, w, h);
+    const fh = h / rows;
+    for (let r = 0; r < rows; r++) {
+      g.fillStyle = '#d3cdc0'; g.fillRect(0, r * fh + fh - 8, w, 8);
+      for (let c = 0; c < cols; c++) {
+        const cw = w / cols, x = c * cw + cw * 0.14, y = r * fh + fh * 0.2, ww = cw * 0.72, hh = fh * 0.55;
+        const gr = g.createLinearGradient(x, y, x + ww, y + hh); gr.addColorStop(0, '#4f7fa6'); gr.addColorStop(.5, '#a7cbe4'); gr.addColorStop(1, '#3d6a8f');
+        g.fillStyle = '#5a6470'; g.fillRect(x - 3, y - 3, ww + 6, hh + 6); g.fillStyle = gr; g.fillRect(x, y, ww, hh);
+        g.fillStyle = '#5a6470'; g.fillRect(x + ww / 2 - 1.5, y, 3, hh);
+      }
+    }
+  });
+}
+const classroom = (() => {
+  const g = new THREE.Group(); g.position.set(-46, 0, -30); scene.add(g);
+  const front = windowTex(10, 3, 1024, 432), side = windowTex(5, 3, 512, 432);
+  const roofM = M(0x8a8f96);
+  const mats = [M(0xffffff, { map: side }), M(0xffffff, { map: side }), roofM, roofM, M(0xffffff, { map: front }), M(0xffffff, { map: front })];
+  const body = mesh(new THREE.BoxGeometry(26, 11, 14), mats); body.position.y = 5.5; g.add(body);
+  const parM = M(0xcfc8ba);
+  put(g, Box(26.4, 0.9, 0.3, parM), 0, 11.45, 7.05); put(g, Box(26.4, 0.9, 0.3, parM), 0, 11.45, -7.05);
+  put(g, Box(0.3, 0.9, 14, parM), 13.05, 11.45, 0); put(g, Box(0.3, 0.9, 14, parM), -13.05, 11.45, 0);
+  put(g, Box(8, 0.3, 3.4, M(0x334155)), -6, 3.3, 8.7);
+  put(g, Cyl(0.15, 0.15, 3.3, M(0x9ca3af)), -9.6, 1.65, 10.1); put(g, Cyl(0.15, 0.15, 3.3, M(0x9ca3af)), -2.4, 1.65, 10.1);
+  put(g, Box(3.2, 2.8, 0.12, M(0x2f5d80, { metalness: .6, roughness: .15 })), -6, 1.4, 7.06);
+  // 招牌
+  const signTex = canvasTex(1024, 160, (c, w, h) => {
+    const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#0c4a6e'); gr.addColorStop(1, '#1e3a8a'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#fbbf24'; c.font = `900 78px ${FONT}`; c.textAlign = 'center'; c.fillText('✈ 無人機飛行學院', w / 2, 92);
+    c.fillStyle = '#e0f2fe'; c.font = `700 30px ${FONT}`; c.fillText('DRONE ACADEMY · 學科教室 & 行政中心', w / 2, 140);
+  });
+  put(g, Box(14.4, 2.4, 0.2, M(0x1f2937)), -3, 13.1, 6.7);
+  const sign = put(g, new THREE.Mesh(new THREE.PlaneGeometry(14, 2.2), new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false })), -3, 13.1, 6.81);
+  put(g, Box(0.2, 1.8, 0.2, M(0x4b5563)), -9, 12, 6.7); put(g, Box(0.2, 1.8, 0.2, M(0x4b5563)), 3, 12, 6.7);
+  // LED 跑馬燈看板
+  const led = Monitor(9, 2.6, 1024, 296, 0x111111); led.group.position.set(6.5, 6.4, 7.1); g.add(led.group);
+  // 屋頂雷達
+  put(g, Cyl(0.7, 0.9, 1.2, M(0x9ca3af)), 8, 11.6, -3);
+  put(g, Cyl(0.16, 0.16, 2, M(0x6b7280)), 8, 13.2, -3);
+  const radar = new THREE.Group(); radar.position.set(8, 14.3, -3); g.add(radar);
+  const pts = []; for (let i = 0; i <= 12; i++) { const r = i * 0.14; pts.push(new THREE.Vector2(r, r * r * 0.33)); }
+  const dish = mesh(new THREE.LatheGeometry(pts, 28), M(0xf8fafc, { side: THREE.DoubleSide, roughness: .4 }));
+  dish.rotation.x = Math.PI / 2; dish.position.z = 0.25; radar.add(dish);
+  radar.add(rod(V(0, 0, 0.25), V(0, 0, -1.1), 0.04, M(0x334155)));
+  put(radar, Box(0.5, 0.5, 0.5, M(0x475569)), 0, 0, 0.5);
+  // 天線與障礙燈
+  put(g, Cyl(0.08, 0.12, 6, M(0xb91c1c)), -10, 14, -4);
+  const obLight = put(g, Sph(0.22, new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff0000, emissiveIntensity: 2 })), -10, 17.1, -4);
+  // 冷氣與風扇
+  const fans = [];
+  for (const x of [-4, -1]) {
+    put(g, Box(1.8, 1, 1.8, M(0xd1d5db)), x, 11.5, -3.5);
+    const f = new THREE.Group(); f.position.set(x, 12.02, -3.5); g.add(f);
+    put(f, Cyl(0.7, 0.7, 0.02, M(0x1f2937), 20), 0, 0, 0);
+    for (let k = 0; k < 4; k++) { const b = Box(1.2, 0.03, 0.22, M(0x9ca3af)); b.rotation.y = k * Math.PI / 4; put(f, b, 0, 0.03, 0); }
+    fans.push(f);
+  }
+  // 太陽能板
+  const solarTex = canvasTex(256, 128, (c, w, h) => { c.fillStyle = '#1e3a8a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#93c5fd'; c.lineWidth = 2; for (let i = 0; i <= 8; i++) { c.beginPath(); c.moveTo(i * 32, 0); c.lineTo(i * 32, h); c.stroke(); } for (let j = 0; j <= 4; j++) { c.beginPath(); c.moveTo(0, j * 32); c.lineTo(w, j * 32); c.stroke(); } });
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const p = Box(2.4, 0.06, 1.3, [M(0x9ca3af), M(0x9ca3af), M(0xffffff, { map: solarTex, metalness: .5, roughness: .3 }), M(0x9ca3af), M(0x9ca3af), M(0x9ca3af)]); p.rotation.x = -0.35; put(g, p, -11 + i * 2.7, 11.6, 1.5 + j * 2.2); }
+  // 灌木
+  for (let i = 0; i < 9; i++) put(g, Sph(rand(.6, .9), M(0x3f6f2a, { flatShading: true })), -12 + i * 3, 0.5, 8.3).scale.y = 0.8;
+  makeClickable(body, { title: '教學大樓', html: `<p>學院的<b>學科教室與行政中心</b>。學員在這裡上法規、氣象、飛行原理等學科課程，並準備民航局的學科測驗。</p><ul><li>屋頂旋轉中的是<b>監視雷達</b>，可偵測場區附近的航空器。</li><li>紅色<b>航空障礙燈</b>提醒低空航空器注意高聳物。</li><li>正面的 <b>LED 跑馬燈</b>不斷播放飛行安全守則。</li></ul>` });
+  return { g, led: led.s, radar, fans, obLight };
+})();
+
+/* 旗幟 */
+const flagTexs = [
+  canvasTex(256, 160, (c, w, h) => { c.fillStyle = '#0c4a6e'; c.fillRect(0, 0, w, h); c.fillStyle = '#fbbf24'; c.font = `900 70px ${FONT}`; c.textAlign = 'center'; c.fillText('✈', w / 2, 80); c.font = `700 26px ${FONT}`; c.fillStyle = '#fff'; c.fillText('飛行學院', w / 2, 130); }),
+  canvasTex(256, 160, (c, w, h) => { c.fillStyle = '#15803d'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = `900 46px ${FONT}`; c.textAlign = 'center'; c.fillText('安全第一', w / 2, 96); }),
+  canvasTex(256, 160, (c, w, h) => { c.fillStyle = '#f59e0b'; c.fillRect(0, 0, w, h); c.fillStyle = '#111'; c.font = `900 38px ${FONT}`; c.textAlign = 'center'; c.fillText('SAFETY', w / 2, 72); c.fillText('FIRST', w / 2, 120); }),
+];
+const flags = [-58, -54, -50].map((x, i) => {
+  put(scene, Cyl(0.07, 0.09, 9, M(0xd1d5db, { metalness: .6, roughness: .3 })), x, 4.5, -16);
+  const geo = new THREE.PlaneGeometry(2.4, 1.5, 16, 8); geo.translate(1.2, 0, 0);
+  const f = mesh(geo, new THREE.MeshStandardMaterial({ map: flagTexs[i], side: THREE.DoubleSide, roughness: .8 }));
+  f.position.set(x, 8.1, -16); scene.add(f);
+  return { mesh: f, base: Float32Array.from(geo.attributes.position.array), phase: i * 1.3 };
+});
+
+/* ============================== 機庫 ============================== */
+const hangar = (() => {
+  const g = new THREE.Group(); g.position.set(42, 0, -34); scene.add(g);
+  const corr = canvasTex(512, 64, (c, w, h) => { for (let i = 0; i < 32; i++) { const gr = c.createLinearGradient(i * 16, 0, i * 16 + 16, 0); gr.addColorStop(0, '#8b949e'); gr.addColorStop(.5, '#d0d7de'); gr.addColorStop(1, '#8b949e'); c.fillStyle = gr; c.fillRect(i * 16, 0, 16, h); } }, [6, 1]);
+  const shell = mesh(new THREE.CylinderGeometry(9, 9, 22, 40, 1, true, Math.PI / 2, Math.PI), M(0xffffff, { map: corr, side: THREE.DoubleSide, metalness: .55, roughness: .45 }));
+  shell.rotation.x = Math.PI / 2; shell.position.y = 0; g.add(shell);
+  const back = mesh(new THREE.CircleGeometry(9, 40, 0, Math.PI), M(0x9aa4ae, { side: THREE.DoubleSide, metalness: .4 })); back.position.z = -11; g.add(back);
+  const arch = mesh(new THREE.TorusGeometry(9, 0.25, 8, 40, Math.PI), M(0x1e3a8a, { metalness: .4 })); arch.position.z = 11; g.add(arch);
+  const floor = mesh(new THREE.PlaneGeometry(18, 22), M(0x9b978f, { roughness: .9 }), false, true); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.025; g.add(floor);
+  for (const x of [-4, 4]) { const l = mesh(new THREE.PlaneGeometry(0.2, 20), M(0xfacc15), false, true); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.03, 0); g.add(l); }
+  const signTex = canvasTex(512, 110, (c, w, h) => { c.fillStyle = '#1e3a8a'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = `900 60px ${FONT}`; c.textAlign = 'center'; c.fillText('機庫 HANGAR', w / 2, 76); });
+  put(g, new THREE.Mesh(new THREE.PlaneGeometry(6, 1.3), new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false })), 0, 7.2, 11.3);
+  // 燈光
+  const pl = new THREE.PointLight(0xfff1d6, 120, 30, 2); pl.position.set(0, 7.5, 0); g.add(pl);
+  for (const z of [-6, 0, 6]) put(g, Box(3, 0.1, 0.4, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e0, emissiveIntensity: 2 })), 0, 8.4, z);
+  // 工作台
+  const benchM = M(0x7c5a3a), legM = M(0x4b5563);
+  put(g, Box(4, 0.1, 1.4, benchM), -5, 0.95, 1);
+  for (const [x, z] of [[-6.8, 0.5], [-3.2, 0.5], [-6.8, 1.6], [-3.2, 1.6]]) put(g, Box(0.08, 0.92, 0.08, legM), x, 0.46, z);
+  put(g, Box(0.9, 1.1, 0.6, M(0xb91c1c, { metalness: .3 })), -7.6, 0.55, 3.5);
+  for (let k = 0; k < 4; k++) put(g, Box(0.84, 0.02, 0.02, M(0xd1d5db)), -7.6, 0.25 + k * 0.25, 3.81);
+  // 層架
+  for (const x of [-6, 0, 6]) {
+    for (let k = 0; k < 3; k++) put(g, Box(3.4, 0.06, 0.8, M(0x64748b)), x, 0.8 + k * 1.1, -10.2);
+    for (const dx of [-1.6, 1.6]) put(g, Box(0.06, 3.3, 0.06, M(0x334155)), x + dx, 1.65, -10.2);
+    for (let k = 0; k < 3; k++) for (let b = 0; b < 3; b++) put(g, Box(0.8, 0.5, 0.6, M([0xc2a26b, 0x9ca3af, 0x2563eb][(k + b) % 3])), x - 1.1 + b * 1.1, 1.1 + k * 1.1, -10.2);
+  }
+  // 充電站
+  const charger = new THREE.Group(); charger.position.set(5, 0, 7.5); g.add(charger);
+  put(charger, Box(3, 1.1, 0.8, M(0x1f2937, { metalness: .3 })), 0, 0.55, 0);
+  put(charger, Box(3, 0.05, 0.8, M(0x16a34a, { emissive: 0x16a34a, emissiveIntensity: .5 })), 0, 1.12, 0);
+  const cmon = Monitor(2.4, 1.1, 512, 236); cmon.group.position.set(0, 1.85, -0.2); charger.add(cmon.group);
+  const batLeds = [];
+  for (let i = 0; i < 4; i++) {
+    put(charger, Box(0.55, 0.18, 0.3, M(0x374151)), -1.05 + i * 0.7, 1.24, 0.18);
+    const ledm = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.5 });
+    batLeds.push(put(charger, Box(0.4, 0.03, 0.02, ledm), -1.05 + i * 0.7, 1.24, 0.34));
+  }
+  makeClickable(charger, { title: '電池充電站', html: `<p>智慧充電站可同時為多顆<b>鋰聚合物（LiPo）電池</b>進行<b>平衡充電</b>，螢幕顯示每顆電池的電量與每一芯的電壓。</p><ul><li>充電時必須有人看管，下方鋪設不可燃材質。</li><li>電池飛完溫度高，冷卻後再充。</li><li>長期保存請使用「儲存模式」，每芯約 3.8 V。</li></ul>` });
+  makeClickable(shell, { title: '機庫', html: `<p>機庫用來<b>存放、維修與保養</b>無人機。裡面有工作台、工具櫃、零件層架、一架固定翼無人機，以及電池充電站。</p><p>每次飛行後都應檢查：螺旋槳有無裂痕、馬達是否異音、機臂是否鬆動、電池是否鼓包，並記錄於<b>維修保養日誌</b>。</p>` });
+  return { g, charger, cmon: cmon.s, batLeds };
+})();
+
+/* ============================== 無人機模型 ============================== */
+const propList = [];
+function makeProp(parent, pos, radius, spin, bladeColor, tipColor) {
+  const pivot = new THREE.Group(); pivot.position.copy(pos); parent.add(pivot);
+  const blade = Box(radius * 2, 0.008 * radius / 0.3, 0.045 * radius / 0.3, M(bladeColor, { roughness: .5 })); blade.castShadow = false; pivot.add(blade);
+  for (const s of [-1, 1]) put(pivot, Box(radius * 0.12, 0.012, 0.05 * radius / 0.3, M(tipColor)), s * radius * 0.92, 0, 0).castShadow = false;
+  put(pivot, Cyl(0.022, 0.022, 0.025, M(0x9ca3af, { metalness: .7 })), 0, 0.005, 0);
+  const blur = new THREE.Mesh(new THREE.CircleGeometry(radius, 32), new THREE.MeshBasicMaterial({ color: 0x2b3036, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+  blur.rotation.x = -Math.PI / 2; blur.position.copy(pos); blur.position.y += 0.004; parent.add(blur);
+  const p = { pivot, spin, blur, blade, level: 0 }; propList.push(p); return p;
+}
+
+function buildMainDrone() {
+  const root = new THREE.Group(); scene.add(root);
+  root.rotation.order = 'YXZ';
+  const model = new THREE.Group(); root.add(model);
+  const parts = {}, labels = [];
+  const white = M(0xf3f5f7, { roughness: .4 }), orange = M(0xff7a1a, { roughness: .5 }), carbon = M(0x1e2124, { roughness: .55, metalness: .3 }), metal = M(0x9aa3ad, { metalness: .75, roughness: .3 }), dark = M(0x2a2e33);
+  function part(key, name, explode, lpos, desc) {
+    const g = new THREE.Group(); g.userData = { key, name, explode: V(...explode) }; model.add(g); parts[key] = g;
+    const l = makeLabel(name, 'plabel', () => showInfo(name, desc, true)); l.position.copy(lpos); l.visible = false; g.add(l); labels.push(l); return g;
+  }
+  const MP = [V(0.39, 0, -0.39), V(-0.39, 0, -0.39), V(-0.39, 0, 0.39), V(0.39, 0, 0.39)]; // 右前 左前 左後 右後
+  const SPIN = [1, -1, 1, -1]; // +1 逆時針(CCW)  -1 順時針(CW)
+  // 機架
+  const fr = part('frame', '機架與機臂', [0, 0, 0], V(0.32, 0.7, 0.1), `<p><b>機架</b>是無人機的骨架，多採用<b>碳纖維</b>，重量輕、剛性高、不易變形。</p><ul><li>X 型布局：四支機臂呈 X 字形，前方兩臂之間視野開闊，適合裝設相機。</li><li>「軸距」指對角兩顆馬達中心的距離，本訓練機軸距 1100 mm。</li><li>機臂必須鎖緊，鬆動會造成震動，影響飛控判斷。</li></ul>`);
+  put(fr, Box(0.34, 0.06, 0.46, carbon), 0, 0.44, 0);
+  const shell = put(fr, Sph(0.2, white, 24, 16), 0, 0.5, 0); shell.scale.set(1, 0.45, 1.3);
+  put(fr, Box(0.04, 0.025, 0.42, orange), 0, 0.585, 0);
+  MP.forEach(p => { fr.add(rod(V(0, 0.45, 0), V(p.x, 0.46, p.z), 0.024, carbon)); put(fr, Cyl(0.05, 0.05, 0.03, carbon), p.x, 0.46, p.z); });
+  put(fr, Box(0.08, 0.02, 0.06, orange), 0.2, 0.455, -0.2).rotation.y = Math.PI / 4;
+  put(fr, Box(0.08, 0.02, 0.06, orange), -0.2, 0.455, -0.2).rotation.y = -Math.PI / 4;
+  // 馬達
+  const mo = part('motors', '無刷馬達 ×4', [0, 0.35, 0], V(0.39, 0.72, -0.39), `<p><b>無刷馬達（BLDC）</b>沒有碳刷磨耗，效率高、壽命長，是多旋翼的動力來源。</p><ul><li><b>KV 值</b>：每 1 伏特電壓下每分鐘空載轉速。例如 340KV、6S（22.2V）約 7500 rpm。</li><li>大型機搭配低 KV 大槳，追求效率與載重；競速機搭配高 KV 小槳，追求反應速度。</li><li>飛行後摸摸看馬達溫度，異常發燙或有異音要檢修。</li></ul>`);
+  const leds = [];
+  MP.forEach((p, i) => {
+    put(mo, Cyl(0.05, 0.052, 0.07, metal, 20), p.x, 0.51, p.z);
+    put(mo, Cyl(0.036, 0.036, 0.02, SPIN[i] > 0 ? M(0xe5e7eb, { metalness: .5 }) : M(0xdc2626, { metalness: .3 })), p.x, 0.555, p.z);
+    const lm = new THREE.MeshStandardMaterial({ color: i < 2 ? 0x22ff88 : 0xff2222, emissive: i < 2 ? 0x22ff88 : 0xff2222, emissiveIntensity: 2 });
+    leds.push(put(mo, Sph(0.025, lm, 10, 8), p.x, 0.43, p.z));
+  });
+  // 螺旋槳
+  const pr = part('props', '螺旋槳（正反槳）', [0, 0.75, 0], V(-0.39, 0.85, -0.39), `<p>螺旋槳的剖面是<b>翼型</b>，旋轉時把空氣往下推而產生升力。</p><ul><li><b>正槳 CW</b>（順時針）與<b>反槳 CCW</b>（逆時針）必須裝在正確的馬達上，裝錯會一起飛就翻機！本機紅色槳尖為 CW、白色槳尖為 CCW。</li><li>規格「22×7.5」：直徑 22 吋、螺距 7.5 吋（轉一圈理論前進距離）。</li><li>有缺角、裂痕、變形的槳一定要更換，高速旋轉時可能斷裂飛出。</li></ul>`);
+  const props = MP.map((p, i) => makeProp(pr, V(p.x, 0.575, p.z), 0.3, SPIN[i], 0x23262b, SPIN[i] > 0 ? 0xf1f5f9 : 0xdc2626));
+  // 電調
+  const es = part('esc', '電子調速器 ESC', [0, 0.2, 0], V(0.22, 0.58, 0.22), `<p><b>ESC（Electronic Speed Controller）</b>把電池的直流電轉換成驅動無刷馬達的三相交流電，並依飛控送來的訊號（PWM、DShot 等協定）精準控制轉速。</p><ul><li>每顆馬達搭配一顆電調，四軸就有四顆，也有「四合一電調」。</li><li>規格以持續電流表示，例如 40A；必須大於馬達最大電流並保留餘裕。</li></ul>`);
+  MP.forEach(p => { const b = put(es, Box(0.08, 0.025, 0.04, M(0x2563eb)), p.x * 0.55, 0.48, p.z * 0.55); b.rotation.y = Math.atan2(p.x, p.z) + Math.PI / 2; });
+  // 飛控
+  const fc = part('fc', '飛行控制器（飛控）', [0, 0.55, 0], V(0, 0.62, 0), `<p><b>飛控是無人機的大腦</b>，每秒進行數百到數千次運算：</p><ul><li><b>IMU 慣性測量單元</b>：三軸陀螺儀量測轉動角速度、三軸加速度計量測加速度，推算姿態。</li><li><b>氣壓計</b>：量測氣壓換算高度，用於定高。</li><li>結合 GPS、羅盤資料，以 <b>PID 控制演算法</b>計算每顆馬達該轉多快。</li><li>常見開源飛控韌體：ArduPilot、PX4、Betaflight。</li></ul>`);
+  put(fc, Box(0.1, 0.03, 0.1, M(0x0f766e)), 0, 0.49, 0); put(fc, Box(0.04, 0.012, 0.04, M(0x111827)), 0, 0.51, 0);
+  // GPS
+  const gp = part('gps', 'GPS／羅盤模組', [0, 0.45, 0.35], V(0, 0.85, 0.14), `<p><b>GNSS 衛星定位模組</b>（GPS、北斗、GLONASS、Galileo）提供經緯度與速度，內建<b>電子羅盤</b>提供機頭方向。</p><ul><li>架高安裝，遠離電調、電源線的電磁干擾。</li><li>衛星數越多定位越準，建議 10 顆以上再起飛。</li><li>定點懸停、航點任務、自動返航都依賴 GPS；GPS 失效時無人機會進入<b>姿態模式</b>而漂移。</li><li>更換飛行場地或附近有大型金屬時，可能需要<b>校準羅盤</b>。</li></ul>`);
+  put(gp, Cyl(0.008, 0.008, 0.15, carbon, 6), 0, 0.65, 0.14); put(gp, Cyl(0.05, 0.05, 0.02, white, 20), 0, 0.73, 0.14); put(gp, Box(0.015, 0.022, 0.04, orange), 0, 0.735, 0.13);
+  // 電池
+  const ba = part('battery', '智慧鋰電池 6S', [0, -0.3, 0.45], V(0, 0.28, 0.25), `<p>本機使用 <b>6S 12000 mAh 智慧鋰聚合物電池</b>：</p><ul><li>6S＝6 芯串聯，標稱 22.2 V，充飽 25.2 V。</li><li>智慧電池內建管理晶片，會回報電量、溫度、循環次數，並自動放電到儲存電壓。</li><li>卡扣一定要確實鎖上，飛行中電池脫落會立刻墜機。</li></ul>`);
+  put(ba, Box(0.15, 0.1, 0.32, M(0x374151)), 0, 0.355, 0.02); put(ba, Box(0.152, 0.03, 0.2, orange), 0, 0.37, 0.02);
+  for (let k = 0; k < 4; k++) put(ba, Box(0.015, 0.012, 0.005, new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 2 })), -0.03 + k * 0.02, 0.36, 0.181);
+  // 雲台
+  const gb = part('gimbal', '三軸雲台相機', [0, -0.2, -0.55], V(0, 0.22, -0.3), `<p><b>雲台（Gimbal）</b>以三顆無刷馬達分別控制相機的俯仰、橫滾、偏航，抵銷機身的晃動與傾斜，拍出穩定畫面。</p><ul><li>可搭配一般可見光相機、<b>熱像儀</b>、多光譜相機或光達。</li><li>起飛前記得拆下雲台保護扣，否則雲台馬達可能過載。</li></ul>`);
+  put(gb, Box(0.03, 0.07, 0.03, dark), 0, 0.375, -0.2); put(gb, Box(0.13, 0.02, 0.03, dark), 0, 0.345, -0.2);
+  put(gb, Box(0.09, 0.075, 0.08, M(0x1f2937, { roughness: .4 })), 0, 0.3, -0.2);
+  const lens = put(gb, Cyl(0.028, 0.028, 0.03, M(0x0b0f19, { metalness: .9, roughness: .1 }), 18), 0, 0.3, -0.252); lens.rotation.x = Math.PI / 2;
+  // 腳架
+  const ge = part('gear', '腳架', [0, -0.45, 0], V(0.25, 0.1, 0), `<p><b>腳架</b>在起降時支撐機身、保護雲台相機與電池。</p><ul><li>部分大型機具備<b>可收折腳架</b>，起飛後收起，讓相機能 360° 拍攝。</li><li>降落時應選擇平坦地面，避免傾倒造成螺旋槳打地。</li></ul>`);
+  for (const s of [-1, 1]) {
+    ge.add(rod(V(s * 0.12, 0.41, -0.12), V(s * 0.2, 0.02, -0.16), 0.012, carbon));
+    ge.add(rod(V(s * 0.12, 0.41, 0.12), V(s * 0.2, 0.02, 0.16), 0.012, carbon));
+    const sk = put(ge, Cyl(0.016, 0.016, 0.52, carbon), s * 0.2, 0.018, 0); sk.rotation.x = Math.PI / 2;
+  }
+  // 接收機
+  const rx = part('rx', '接收機與圖傳天線', [0, 0.12, 0.55], V(0, 0.45, 0.35), `<p><b>接收機</b>接收遙控器送來的操控訊號；<b>圖傳</b>把相機影像與遙測資料即時傳回遙控器或地面站。</p><ul><li>常用頻段：2.4 GHz、5.8 GHz。</li><li>天線要與遙控器天線保持良好角度，中間不要被建築物或樹林遮擋。</li><li>訊號中斷時，飛控會依設定觸發<b>失聯返航</b>。</li></ul>`);
+  for (const s of [-1, 1]) { rx.add(rod(V(s * 0.08, 0.43, 0.22), V(s * 0.11, 0.3, 0.32), 0.006, M(0x111111))); put(rx, Cyl(0.012, 0.012, 0.04, M(0x111111)), s * 0.11, 0.29, 0.33); }
+  // 感測器
+  const se = part('sensor', '視覺／避障感測器', [0, 0.15, -0.6], V(0, 0.55, -0.32), `<p>前方的<b>雙目視覺相機</b>可估算距離並偵測障礙物；機腹的<b>視覺定位與 ToF 測距</b>感測器，讓無人機在沒有 GPS 的室內也能穩定懸停。</p><ul><li>強光、弱光、玻璃、細電線等情況可能無法偵測，避障功能不能取代飛手的判斷。</li></ul>`);
+  put(se, Box(0.13, 0.035, 0.02, dark), 0, 0.47, -0.235);
+  for (const s of [-1, 1]) put(se, Sph(0.012, M(0x0b0f19, { metalness: .9, roughness: .1 })), s * 0.04, 0.47, -0.247);
+  put(se, Box(0.06, 0.012, 0.06, dark), 0, 0.405, -0.05);
+  // 力向量（教學用）
+  const motorArrows = MP.map(p => { const a = new THREE.ArrowHelper(V(0, 1, 0), V(p.x, 0.62, p.z), 0.6, 0x22c55e, 0.12, 0.08); a.visible = false; model.add(a); return a; });
+  return { root, model, parts, labels, props, leds, motorArrows, MP };
+}
+const D = buildMainDrone();
+
+/* 次要無人機：簡易四軸 */
+function buildSimpleQuad(color, scale = 1) {
+  const g = new THREE.Group(); g.rotation.order = 'YXZ';
+  const inner = new THREE.Group(); inner.scale.setScalar(scale); g.add(inner);
+  const body = M(color, { roughness: .45 }), carbon = M(0x222428, { roughness: .5 });
+  put(inner, Box(0.3, 0.12, 0.4, body), 0, 0.42, 0);
+  put(inner, Sph(0.16, body), 0, 0.48, 0).scale.set(1, .5, 1.3);
+  const props = [];
+  [[0.36, -0.36, 1], [-0.36, -0.36, -1], [-0.36, 0.36, 1], [0.36, 0.36, -1]].forEach(([x, z, s]) => {
+    inner.add(rod(V(0, 0.44, 0), V(x, 0.45, z), 0.022, carbon));
+    put(inner, Cyl(0.045, 0.045, 0.07, M(0x9aa3ad, { metalness: .6 })), x, 0.5, z);
+    props.push(makeProp(inner, V(x, 0.56, z), 0.26, s, 0x222428, 0xf1f5f9));
+  });
+  for (const s of [-1, 1]) { inner.add(rod(V(s * 0.1, 0.38, 0), V(s * 0.18, 0.02, 0), 0.012, carbon)); const sk = put(inner, Cyl(0.014, 0.014, 0.45, carbon), s * 0.18, 0.02, 0); sk.rotation.x = Math.PI / 2; }
+  return { g, inner, props };
+}
+/* 六軸植保機 */
+function buildHexa() {
+  const g = new THREE.Group(); g.rotation.order = 'YXZ';
+  const body = M(0x16a34a, { roughness: .45 }), carbon = M(0x222428);
+  put(g, Cyl(0.32, 0.36, 0.2, body, 6), 0, 0.85, 0);
+  put(g, Box(0.5, 0.45, 0.4, M(0xf8fafc, { roughness: .3 })), 0, 0.55, 0);
+  const props = [];
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2 + Math.PI / 6, x = Math.cos(a) * 1.0, z = Math.sin(a) * 1.0;
+    g.add(rod(V(0, 0.85, 0), V(x, 0.88, z), 0.035, carbon));
+    put(g, Cyl(0.07, 0.07, 0.1, M(0x9aa3ad, { metalness: .6 })), x, 0.95, z);
+    props.push(makeProp(g, V(x, 1.03, z), 0.42, i % 2 ? 1 : -1, 0x222428, 0x16a34a));
+  }
+  for (const s of [-1, 1]) { g.add(rod(V(s * 0.25, 0.75, 0), V(s * 0.45, 0.02, 0), 0.02, carbon)); const sk = put(g, Cyl(0.02, 0.02, 0.8, carbon), s * 0.45, 0.02, 0); sk.rotation.x = Math.PI / 2; }
+  const bar = put(g, Cyl(0.015, 0.015, 2.2, M(0x6b7280)), 0, 0.3, 0); bar.rotation.z = Math.PI / 2;
+  for (let k = 0; k < 4; k++) put(g, Cyl(0.03, 0.02, 0.06, M(0xef4444)), -0.9 + k * 0.6, 0.26, 0);
+  return { g, props };
+}
+/* 固定翼 */
+function buildFixedWing(color = 0xcbd5e1) {
+  const g = new THREE.Group(); g.rotation.order = 'YXZ';
+  const bm = M(color, { roughness: .45 }), acc = M(0x0ea5e9);
+  const fus = put(g, mesh(new THREE.CapsuleGeometry(0.22, 1.5, 6, 12), bm), 0, 0, 0); fus.rotation.x = Math.PI / 2;
+  put(g, Box(4.2, 0.06, 0.55, bm), 0, 0.12, -0.1);
+  for (const s of [-1, 1]) put(g, Box(0.3, 0.07, 0.4, acc), s * 2.0, 0.12, -0.08);
+  g.add(rod(V(0, 0, 0.9), V(0, 0.05, 1.9), 0.04, bm));
+  put(g, Box(1.3, 0.04, 0.3, bm), 0, 0.06, 1.85);
+  put(g, Box(0.04, 0.45, 0.32, acc), 0, 0.28, 1.85);
+  put(g, Box(0.3, 0.12, 0.25, M(0x1f2937)), 0, -0.22, -0.4);
+  const prop = new THREE.Group(); prop.position.set(0, 0, 1.0); g.add(prop);
+  put(prop, Box(0.6, 0.05, 0.02, M(0x111111)), 0, 0, 0);
+  const blur = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24), new THREE.MeshBasicMaterial({ color: 0x333333, transparent: true, opacity: .25, depthWrite: false, side: THREE.DoubleSide }));
+  blur.position.set(0, 0, 1.01); g.add(blur);
+  return { g, prop };
+}
+
+/* ============================== 主訓練機狀態與飛行模型 ============================== */
+const drone = {
+  pos: V(0, 0, 0), vel: V(), prevVel: V(), yaw: 0, pitch: 0, roll: 0,
+  armed: false, mode: 'GPS', ctrl: 'auto', battery: 100, flightTime: 0, motors: [0, 0, 0, 0],
+  home: V(0, 0, 0), input: { thr: 0, yaw: 0, pitch: 0, roll: 0 }, onGround: true,
+  assist: null, warned25: false, fenceWarn: 0, ceilWarn: 0, status: '', explodeT: 0, explodeTarget: 0, sats: 18,
+};
+const auto = { phase: 'wait', t: 0, wp: 0, laps: 0 };
+const route = [];
+gateDefs.forEach(g => { route.push(g.c.clone().addScaledVector(g.d, -6), g.c.clone(), g.c.clone().addScaledVector(g.d, 6)); });
+const fwdOf = y => V(-Math.sin(y), 0, -Math.cos(y));
+const rightOf = y => V(Math.cos(y), 0, -Math.sin(y));
+const ZERO = () => ({ thr: 0, yaw: 0, pitch: 0, roll: 0 });
+
+function steerTo(t, maxSpd = 6, face = true) {
+  const p = drone.pos, dx = t.x - p.x, dz = t.z - p.z, dy = t.y - p.y, dh = Math.hypot(dx, dz);
+  let yawIn = 0;
+  if (face && dh > 1.5) { const ty = Math.atan2(-dx, -dz); yawIn = clamp(-angDiff(drone.yaw, ty) * 1.3, -1, 1); }
+  const spd = Math.min(maxSpd, dh * 0.8);
+  const vx = dh > 0.01 ? dx / dh * spd : 0, vz = dh > 0.01 ? dz / dh * spd : 0;
+  const f = fwdOf(drone.yaw), r = rightOf(drone.yaw);
+  return { inp: { thr: clamp(dy * 0.6, -1, 1), yaw: yawIn, pitch: clamp((vx * f.x + vz * f.z) / 8, -1, 1), roll: clamp((vx * r.x + vz * r.z) / 8, -1, 1) }, dist: Math.hypot(dh, dy), dh };
+}
+function setDroneHome(ctrl = 'idle') {
+  drone.pos.set(0, 0, 0); drone.vel.set(0, 0, 0); drone.yaw = 0; drone.pitch = drone.roll = 0; drone.armed = false; drone.ctrl = ctrl; drone.assist = null;
+  auto.phase = 'wait'; auto.t = 0;
+}
+function hoverAt(p, yaw = 0) { drone.pos.copy(p); drone.vel.set(0, 0, 0); drone.yaw = yaw; drone.armed = true; drone.assist = null; }
+function setCtrl(c) {
+  drone.ctrl = c; drone.assist = null;
+  if (c === 'auto') {
+    if (drone.onGround) { auto.phase = 'wait'; auto.t = 2; }
+    else { auto.phase = 'route'; let best = 0, bd = 1e9; route.forEach((w, i) => { const d = w.distanceTo(drone.pos); if (d < bd) { bd = d; best = i; } }); auto.wp = best; auto.laps = 0; }
+  }
+}
+function autoInput(dt) {
+  switch (auto.phase) {
+    case 'wait': auto.t += dt; drone.status = '起降坪待命（自動巡航示範）'; if (auto.t > 5) { drone.battery = 100; drone.warned25 = false; drone.armed = true; auto.phase = 'spool'; auto.t = 0; } return ZERO();
+    case 'spool': auto.t += dt; drone.status = '解鎖、馬達怠速'; if (auto.t > 1.5) auto.phase = 'takeoff'; return ZERO();
+    case 'takeoff': { drone.status = '自動起飛'; const r = steerTo(V(drone.home.x, 5, drone.home.z), 3, false); if (r.dist < 0.6) { auto.phase = 'route'; auto.wp = 0; auto.laps = 0; } return r.inp; }
+    case 'route': {
+      const w = route[auto.wp]; const r = steerTo(w, 6, true); drone.status = `巡航示範：飛向 ${Math.floor(auto.wp / 3) + 1} 號門`;
+      if (r.dist < 1.6) { auto.wp++; if (auto.wp >= route.length) { auto.wp = 0; auto.laps++; if (auto.laps >= 2) auto.phase = 'return'; } }
+      return r.inp;
+    }
+    case 'return': { drone.status = '返回起降坪'; const r = steerTo(V(drone.home.x, 5, drone.home.z), 5, true); if (r.dist < 0.8) auto.phase = 'land'; return r.inp; }
+    case 'land': { drone.status = '自動降落'; const r = steerTo(V(drone.home.x, 0, drone.home.z), 2, false); r.inp.thr = drone.pos.y > 1.2 ? clamp((0 - drone.pos.y) * 0.4, -0.7, -0.2) : -0.25; if (drone.onGround && drone.vel.y >= -0.01) { drone.armed = false; auto.phase = 'wait'; auto.t = 0; } return r.inp; }
+  }
+  return ZERO();
+}
+/* 返航程序 */
+const rth = { phase: 'climb', alt: 30, after: 'auto' };
+function startRTH(reason, after) {
+  if (drone.onGround) { toast('訓練機在地面，無需返航', 'warn'); return; }
+  rth.phase = 'climb'; rth.after = after || (drone.ctrl === 'manual' ? 'manual' : 'auto'); rth.alt = Math.max(30, drone.pos.y);
+  drone.ctrl = 'rth'; drone.assist = null; toast(reason, 'warn'); Sound.warn();
+}
+function rthInput() {
+  const p = drone.pos;
+  if (rth.phase === 'climb') { drone.status = `返航：爬升至返航高度 ${rth.alt.toFixed(0)} m`; const inp = ZERO(); inp.thr = clamp((rth.alt - p.y) * 0.5, -1, 1); if (rth.alt - p.y < 0.6) rth.phase = 'home'; return inp; }
+  if (rth.phase === 'home') { drone.status = '返航：飛回返航點'; const r = steerTo(V(drone.home.x, rth.alt, drone.home.z), 8, true); if (r.dh < 1) rth.phase = 'desc'; return r.inp; }
+  drone.status = '返航：垂直下降降落';
+  const r = steerTo(V(drone.home.x, 0, drone.home.z), 1.5, false); r.inp.thr = p.y > 3 ? -0.8 : -0.25;
+  if (drone.onGround) { drone.armed = false; toast('已安全降落於返航點 ✔', 'ok'); Sound.ok(); setCtrl(rth.after === 'manual' ? 'manual' : 'auto'); if (rth.after !== 'manual') auto.t = 0; }
+  return r.inp;
+}
+/* 示範程序 */
+const demo = { seq: [], i: 0, t: 0 };
+function startDemo(seq, label) {
+  if (!drone.armed || drone.onGround || drone.pos.distanceTo(V(0, 4, 0)) > 6 || drone.ctrl !== 'demo') hoverAt(V(0, 4, 0), 0);
+  drone.mode = 'GPS'; drone.ctrl = 'demo'; demo.seq = seq; demo.i = 0; demo.t = 0;
+  followTarget = targets.main; setCamMode('follow', 'side');
+  if (label) toast(label);
+}
+function demoInput(dt) {
+  const s = demo.seq[demo.i];
+  if (!s) { drone.status = '示範完成，原地懸停'; return ZERO(); }
+  demo.t += dt; drone.status = s.msg || '示範中';
+  if (demo.t >= s.t) { demo.i++; demo.t = 0; }
+  return Object.assign(ZERO(), s.inp);
+}
+/* 手動輸入 */
+const keys = {};
+const joy = { L: { x: 0, y: 0 }, R: { x: 0, y: 0 } };
+let stickMode = 2;
+function manualSticks() {
+  const k = c => keys[c] ? 1 : 0;
+  const L = { x: clamp(k('KeyD') - k('KeyA') + joy.L.x, -1, 1), y: clamp(k('KeyW') - k('KeyS') + joy.L.y, -1, 1) };
+  const R = { x: clamp(k('ArrowRight') - k('ArrowLeft') + joy.R.x, -1, 1), y: clamp(k('ArrowUp') - k('ArrowDown') + joy.R.y, -1, 1) };
+  return stickMode === 2 ? { thr: L.y, yaw: L.x, pitch: R.y, roll: R.x } : { pitch: L.y, yaw: L.x, thr: R.y, roll: R.x };
+}
+function manualInput() {
+  const inp = manualSticks();
+  if (drone.assist === 'takeoff') { drone.status = '自動起飛中…'; inp.thr = 0.7; inp.pitch = inp.roll = 0; if (drone.pos.y >= 2.5) { drone.assist = null; toast('起飛完成，懸停中，開始打桿吧！', 'ok'); } }
+  else if (drone.assist === 'land') { drone.status = '自動降落中…'; Object.assign(inp, ZERO()); inp.thr = drone.pos.y > 3 ? -0.8 : -0.3; if (drone.onGround) { drone.armed = false; drone.assist = null; toast('已降落並上鎖', 'ok'); } }
+  else drone.status = drone.armed ? (drone.onGround ? '已解鎖，推油門或按「起飛」' : `手動飛行中（${drone.mode === 'GPS' ? 'GPS 定位模式' : '姿態模式 ATTI'}）`) : '已上鎖，按「起飛」或 T 鍵';
+  if (!drone.armed && !drone.assist) return ZERO();
+  return inp;
+}
+function manualTakeoff() { if (drone.ctrl !== 'manual') return; if (!drone.onGround) { toast('已在空中', 'warn'); return; } if (drone.battery < 15) { toast('電量不足，請先更換電池', 'bad'); return; } drone.armed = true; drone.assist = 'takeoff'; Sound.click(); }
+function manualLand() { if (drone.ctrl !== 'manual' || drone.onGround) return; drone.assist = 'land'; Sound.click(); }
+
+function updateMainDrone(dt) {
+  let inp;
+  switch (drone.ctrl) {
+    case 'auto': inp = autoInput(dt); break;
+    case 'manual': inp = manualInput(); break;
+    case 'demo': inp = demoInput(dt); break;
+    case 'rth': inp = rthInput(); break;
+    default: inp = ZERO(); drone.status = drone.explodeTarget ? '拆解檢視中（爆炸圖）' : '停放於起降坪';
+  }
+  if (!drone.armed) inp = ZERO();
+  drone.input = inp;
+  const f = fwdOf(drone.yaw), r = rightOf(drone.yaw), v = drone.vel;
+  drone.prevVel.copy(v);
+  if (drone.armed) {
+    drone.yaw -= inp.yaw * 1.7 * dt;
+    const canMove = !(drone.onGround && inp.thr <= 0.05);
+    if (canMove) {
+      if (drone.mode === 'GPS') {
+        const dx = (f.x * inp.pitch + r.x * inp.roll) * 8, dz = (f.z * inp.pitch + r.z * inp.roll) * 8;
+        const k = damp(2.4, dt); v.x = lerp(v.x, dx, k); v.z = lerp(v.z, dz, k);
+        const turb = wind.speed * 0.012; v.x += Math.sin(elapsed * 3.1) * turb * dt * 8; v.z += Math.cos(elapsed * 2.7) * turb * dt * 8;
+      } else {
+        v.x += ((f.x * inp.pitch + r.x * inp.roll) * 5 + (wind.vec.x - v.x) * 0.28) * dt;
+        v.z += ((f.z * inp.pitch + r.z * inp.roll) * 5 + (wind.vec.z - v.z) * 0.28) * dt;
+      }
+      v.y = lerp(v.y, inp.thr * 3, damp(3, dt));
+    } else { v.set(0, 0, 0); }
+  } else if (!drone.onGround) { v.y -= 9.8 * dt; v.x *= 0.99; v.z *= 0.99; }
+  drone.pos.addScaledVector(v, dt);
+  // 地面
+  if (drone.pos.y <= 0) { drone.pos.y = 0; if (v.y < 0) v.y = 0; drone.onGround = true; v.x *= 0.5; v.z *= 0.5; } else drone.onGround = drone.pos.y < 0.01;
+  // 法規高度與電子圍籬
+  if (drone.pos.y > 120) { drone.pos.y = 120; if (v.y > 0) v.y = 0; if (elapsed - drone.ceilWarn > 4) { drone.ceilWarn = elapsed; toast('已達法規高度上限 120 公尺（400 呎）', 'warn'); Sound.warn(); } }
+  const hd = Math.hypot(drone.pos.x - drone.home.x, drone.pos.z - drone.home.z);
+  if (hd > 150) { const s = 150 / hd; drone.pos.x = drone.home.x + (drone.pos.x - drone.home.x) * s; drone.pos.z = drone.home.z + (drone.pos.z - drone.home.z) * s; v.x *= -0.2; v.z *= -0.2; if (elapsed - drone.fenceWarn > 4) { drone.fenceWarn = elapsed; toast('電子圍籬：已達最大距離 150 公尺', 'warn'); Sound.warn(); } }
+  // 姿態（由加速度與速度推算）
+  const ax = (v.x - drone.prevVel.x) / Math.max(dt, 1e-3), az = (v.z - drone.prevVel.z) / Math.max(dt, 1e-3);
+  const aF = ax * f.x + az * f.z, aR = ax * r.x + az * r.z, vF = v.x * f.x + v.z * f.z, vR = v.x * r.x + v.z * r.z;
+  let tp = drone.onGround ? 0 : -clamp(aF * 0.05 + vF * 0.03, -0.5, 0.5), tr = drone.onGround ? 0 : -clamp(aR * 0.05 + vR * 0.03, -0.5, 0.5);
+  if (!drone.onGround && drone.armed) { const j = wind.speed * 0.006; tp += Math.sin(elapsed * 7.3) * j; tr += Math.sin(elapsed * 6.1 + 1) * j; }
+  drone.pitch = lerp(drone.pitch, tp, damp(7, dt)); drone.roll = lerp(drone.roll, tr, damp(7, dt));
+  // 馬達混控
+  let base = 0;
+  if (drone.armed) base = (drone.onGround && inp.thr <= 0.05) ? 0.22 : clamp(0.55 + inp.thr * 0.22, 0.3, 0.85);
+  const p = inp.pitch * 0.14, rl = inp.roll * 0.14, y = inp.yaw * 0.12, act = drone.armed && !(drone.onGround && inp.thr <= 0.05) ? 1 : 0;
+  const tgt = [base + (-p - rl + y) * act, base + (-p + rl - y) * act, base + (p + rl + y) * act, base + (p - rl - y) * act];
+  for (let i = 0; i < 4; i++) { drone.motors[i] = lerp(drone.motors[i], drone.armed ? clamp(tgt[i], 0, 1) : 0, damp(10, dt)); D.props[i].level = drone.motors[i]; }
+  // 電池
+  if (drone.armed) {
+    drone.battery = Math.max(0, drone.battery - (drone.onGround ? 0.03 : 0.2 + Math.abs(inp.thr) * 0.06) * dt);
+    if (!drone.onGround) drone.flightTime += dt;
+    if (drone.battery < 25 && !drone.warned25) { drone.warned25 = true; toast('⚠ 電量低於 25%，請盡快返航！', 'warn'); Sound.warn(); }
+    if (drone.battery < 12 && !drone.onGround && drone.ctrl === 'manual' && drone.assist !== 'land') { drone.assist = 'land'; toast('🔋 嚴重低電量，強制降落！', 'bad'); Sound.warn(); }
+  }
+  // 套用到模型
+  D.root.position.copy(drone.pos);
+  D.root.rotation.set(drone.pitch, drone.yaw, drone.roll, 'YXZ');
+  // LED 閃爍
+  const blink = drone.armed ? (Math.sin(elapsed * 9) > 0 ? 2.5 : 0.2) : 0.6;
+  D.leds[2].material.emissiveIntensity = blink; D.leds[3].material.emissiveIntensity = blink;
+  // 爆炸圖
+  drone.explodeT = lerp(drone.explodeT, drone.explodeTarget, damp(4, dt));
+  for (const k in D.parts) D.parts[k].position.copy(D.parts[k].userData.explode).multiplyScalar(drone.explodeT);
+  D.model.position.y = drone.explodeT * 1.2;
+  D.model.rotation.y = drone.explodeTarget ? D.model.rotation.y + dt * 0.25 : lerp(D.model.rotation.y, 0, damp(3, dt));
+  const showL = drone.explodeT > 0.6; D.labels.forEach(l => l.visible = showL);
+  // 馬達推力箭頭
+  D.motorArrows.forEach((a, i) => { if (!a.visible) return; const m = drone.motors[i]; a.setLength(0.25 + m * 1.3, 0.12, 0.08); a.setColor(new THREE.Color().setHSL(0.33 - m * 0.33, 1, 0.5)); });
+  checkGates();
+}
+
+/* 障礙門通過判定與任務 */
+const lastPos = V();
+const mission = { active: false, next: 0, t0: 0, best: null };
+function checkGates() {
+  const p = drone.pos;
+  gates.forEach((g, i) => {
+    const a = V().subVectors(lastPos, g.c), b = V().subVectors(p, g.c);
+    const s0 = a.dot(g.d), s1 = b.dot(g.d);
+    if ((s0 < 0 && s1 >= 0) || (s0 > 0 && s1 <= 0)) {
+      const lat = V(-g.d.z, 0, g.d.x).dot(b), dy = p.y - g.c.y;
+      if (Math.abs(lat) < 2.1 && Math.abs(dy) < 2.1) {
+        g.flash = 1;
+        if (mission.active && i === mission.next) {
+          mission.next++; Sound.ok();
+          if (mission.next >= gates.length) {
+            const tm = elapsed - mission.t0; mission.active = false; if (!mission.best || tm < mission.best) mission.best = tm;
+            toast(`🏆 任務完成！用時 ${tm.toFixed(1)} 秒（最佳 ${mission.best.toFixed(1)} 秒）`, 'ok'); Sound.fanfare(); Speech.speak(`恭喜完成穿門任務，用時 ${tm.toFixed(0)} 秒！`);
+          } else toast(`✔ 通過 ${i + 1} 號門，下一道：${mission.next + 1} 號門`, 'ok');
+        }
+      }
+    }
+  });
+  lastPos.copy(p);
+  gates.forEach((g, i) => {
+    g.flash = Math.max(0, g.flash - 0.02);
+    const target = mission.active && i === mission.next;
+    g.mat.emissiveIntensity = 0.25 + g.flash * 2 + (target ? 0.6 + Math.sin(elapsed * 6) * 0.4 : 0);
+    g.arrow.visible = target; if (target) { g.arrow.position.y = g.c.y + 4.2 + Math.sin(elapsed * 4) * 0.3; g.arrow.rotation.y += 0.03; }
+  });
+}
+
+/* ============================== 其他移動物件 ============================== */
+class Flyer {
+  constructor(obj, path, speed) { this.obj = obj; this.path = path; this.i = 0; this.speed = speed; this.vel = V(); this.yaw = 0; this.wait = 0; this.level = 0; this.pitch = 0; this.roll = 0; this.flag = null; }
+  update(dt) {
+    const p = this.obj.position;
+    if (this.wait > 0) { this.wait -= dt; this.vel.multiplyScalar(0.85); }
+    else {
+      const wp = this.path[this.i]; const d = V().subVectors(wp.p, p), dist = d.length();
+      this.flag = wp.flag || null;
+      const spd = Math.min(wp.speed || this.speed, dist * 1.1 + 0.25);
+      this.vel.lerp(d.normalize().multiplyScalar(spd), damp(2.2, dt));
+      p.addScaledVector(this.vel, dt);
+      if (dist < 0.25) { p.copy(wp.p); this.vel.set(0, 0, 0); wp.act && wp.act(this); this.wait = wp.wait || 0; this.i = (this.i + 1) % this.path.length; }
+    }
+    const h = Math.hypot(this.vel.x, this.vel.z);
+    if (h > 0.6) this.yaw += angDiff(this.yaw, Math.atan2(-this.vel.x, -this.vel.z)) * damp(2.5, dt);
+    const f = fwdOf(this.yaw), r = rightOf(this.yaw);
+    this.pitch = lerp(this.pitch, -clamp((this.vel.x * f.x + this.vel.z * f.z) * 0.035, -0.35, 0.35), damp(4, dt));
+    this.roll = lerp(this.roll, -clamp((this.vel.x * r.x + this.vel.z * r.z) * 0.035, -0.35, 0.35), damp(4, dt));
+    const onG = p.y < 0.02 && this.wait > 0;
+    this.obj.rotation.set(onG ? 0 : this.pitch, this.yaw, onG ? 0 : this.roll, 'YXZ');
+    this.level = lerp(this.level, onG ? 0 : 0.65, damp(3, dt));
+  }
+}
+/* 物流機 */
+const DELIV_HOME = V(32, 0, -17), DELIV_DEST = V(-46, 0, 42);
+const deliv = buildSimpleQuad(0xfacc15, 1.4); scene.add(deliv.g); deliv.g.position.copy(DELIV_HOME);
+const pkg = new THREE.Group(); put(pkg, Box(0.5, 0.4, 0.5, M(0xb7894f)), 0, 0, 0); put(pkg, Box(0.52, 0.06, 0.52, M(0x8b5e34)), 0, 0.05, 0);
+const tether = put(deliv.g, Cyl(0.008, 0.008, 0.5, M(0x111111)), 0, 0.2, 0);
+deliv.g.add(pkg); pkg.position.set(0, -0.25, 0);
+const delivFly = new Flyer(deliv.g, [
+  { p: V(32, 25, -17), speed: 3 },
+  { p: V(-46, 25, 42), speed: 9 },
+  { p: V(-46, 1.6, 42), speed: 2.5, wait: 2.5, act: () => { scene.attach(pkg); pkg.position.set(DELIV_DEST.x, 0.22, DELIV_DEST.z); pkg.rotation.set(0, 0, 0); tether.visible = false; } },
+  { p: V(-46, 25, 42), speed: 3 },
+  { p: V(32, 25, -17), speed: 9 },
+  { p: V(32, 0, -17), speed: 2.5, wait: 7, act: () => { deliv.g.attach(pkg); pkg.position.set(0, -0.25, 0); pkg.rotation.set(0, 0, 0); tether.visible = true; } },
+], 8);
+delivFly.wait = 3;
+/* 植保機 */
+const sprayer = buildHexa(); scene.add(sprayer.g);
+const SPRAY_HOME = V(28, 0, 40); sprayer.g.position.copy(SPRAY_HOME);
+const sprayPath = [{ p: V(28, 4, 40), speed: 2 }];
+for (let k = 0; k < 9; k++) { const z = 19 + k * 2, a = k % 2 ? 60 : 36, b = k % 2 ? 36 : 60; sprayPath.push({ p: V(a, 3, z), speed: 4 }, { p: V(b, 3, z), speed: 5, flag: 'spray' }); }
+sprayPath.push({ p: V(28, 6, 40), speed: 5 }, { p: V(28, 0, 40), speed: 2, wait: 8 });
+const sprayFly = new Flyer(sprayer.g, sprayPath, 5); sprayFly.wait = 6;
+/* 噴灑粒子 */
+const SPN = 500, spGeo = new THREE.BufferGeometry(), spPos = new Float32Array(SPN * 3), spVel = new Float32Array(SPN * 3), spLife = new Float32Array(SPN);
+spPos.fill(-100); spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
+const sprayPts = new THREE.Points(spGeo, new THREE.PointsMaterial({ color: 0xd9f7ff, size: 0.18, transparent: true, opacity: 0.55, depthWrite: false }));
+sprayPts.frustumCulled = false; scene.add(sprayPts);
+let spIdx = 0;
+function updateSpray(dt) {
+  const on = sprayFly.flag === 'spray' && sprayFly.wait <= 0;
+  if (on) {
+    const p = sprayer.g.position, r = rightOf(sprayFly.yaw);
+    for (let n = 0; n < 14; n++) { const i = spIdx++ % SPN, s = rand(-1.1, 1.1); spPos[i * 3] = p.x + r.x * s; spPos[i * 3 + 1] = p.y + 0.2; spPos[i * 3 + 2] = p.z + r.z * s; spVel[i * 3] = sprayFly.vel.x * 0.4 + wind.vec.x * 0.3 + rand(-.3, .3); spVel[i * 3 + 1] = rand(-3.5, -2.5); spVel[i * 3 + 2] = sprayFly.vel.z * 0.4 + wind.vec.z * 0.3 + rand(-.3, .3); spLife[i] = rand(0.7, 1.0); }
+  }
+  for (let i = 0; i < SPN; i++) { if (spLife[i] <= 0) continue; spLife[i] -= dt; spPos[i * 3] += spVel[i * 3] * dt; spPos[i * 3 + 1] += spVel[i * 3 + 1] * dt; spPos[i * 3 + 2] += spVel[i * 3 + 2] * dt; if (spLife[i] <= 0 || spPos[i * 3 + 1] < 0) { spLife[i] = 0; spPos[i * 3 + 1] = -100; } }
+  spGeo.attributes.position.needsUpdate = true;
+}
+/* 固定翼盤旋 */
+const fw = buildFixedWing(); scene.add(fw.g);
+const fwState = { a: 0, r: 70, h: 48, v: 16 };
+function updateFixedWing(dt) {
+  fwState.a += dt * fwState.v / fwState.r; const a = fwState.a;
+  fw.g.position.set(Math.cos(a) * fwState.r, fwState.h + Math.sin(a * 2) * 2, Math.sin(a) * fwState.r);
+  fw.g.rotation.set(0, Math.PI - a, -0.36, 'YXZ'); fw.prop.rotation.z += dt * 60;
+}
+/* 機庫內靜態固定翼與維修中無人機 */
+{ const f2 = buildFixedWing(0xe2e8f0); f2.g.position.set(-1, 1.0, -4); f2.g.rotation.y = Math.PI * 0.85; hangar.g.add(f2.g); put(hangar.g, Box(0.8, 0.75, 0.6, M(0x475569)), -1, 0.38, -4); }
+{ const bq = buildSimpleQuad(0xf97316, 1); bq.g.position.set(-5, 1.0, 1); bq.g.rotation.y = 0.6; hangar.g.add(bq.g); bq.props.forEach(p => { p.pivot.visible = false; p.blur.visible = false; propList.splice(propList.indexOf(p), 1); });
+  makeClickable(bq.g, { title: '維修中的無人機', html: `<p>技師正在保養這台四軸機：螺旋槳已拆下，準備檢查馬達軸承與更換損傷的槳葉。</p><p>定期保養項目：<b>螺絲是否鬆動、馬達是否有異音、機臂與腳架有無裂痕、韌體更新、IMU 與羅盤校準</b>。</p>` }); }
+
+/* 車輛 */
+function buildCar(color) {
+  const g = new THREE.Group(); const bm = M(color, { metalness: .4, roughness: .35 });
+  put(g, Box(1.9, 0.7, 4.2, bm), 0, 0.65, 0); put(g, Box(1.7, 0.6, 2.2, M(0x1e293b, { metalness: .5, roughness: .15 })), 0, 1.25, 0.1);
+  const wheels = [];
+  for (const [x, z] of [[0.95, 1.3], [-0.95, 1.3], [0.95, -1.3], [-0.95, -1.3]]) { const w = put(g, Cyl(0.36, 0.36, 0.25, M(0x111111), 14), x, 0.36, z); w.rotation.z = Math.PI / 2; wheels.push(w); }
+  put(g, Box(1.6, 0.12, 0.05, new THREE.MeshStandardMaterial({ color: 0xfff7cc, emissive: 0xfff2b0, emissiveIntensity: 1 })), 0, 0.75, -2.11);
+  return { g, wheels };
+}
+const cars = [{ c: buildCar(0xdc2626), r: 76.5, a: 0, sp: 9 / 76.5 }, { c: buildCar(0x2563eb), r: 79.5, a: 2.5, sp: -7 / 79.5 }];
+cars.forEach(o => scene.add(o.c.g));
+function updateCars(dt) {
+  cars.forEach(o => { o.a += o.sp * dt; o.c.g.position.set(Math.cos(o.a) * o.r, 0, Math.sin(o.a) * o.r); const dir = Math.sign(o.sp); o.c.g.rotation.y = Math.PI - o.a + (dir > 0 ? 0 : Math.PI); o.c.wheels.forEach(w => w.rotation.x += Math.abs(o.sp) * o.r * dt / 0.36); });
+}
+/* 機動指揮車 */
+const van = (() => {
+  const g = new THREE.Group(); g.position.set(-4, 0, 42); g.rotation.y = 0.35; scene.add(g);
+  const vt = canvasTex(512, 160, (c, w, h) => { c.fillStyle = '#f8fafc'; c.fillRect(0, 0, w, h); c.fillStyle = '#0c4a6e'; c.fillRect(0, 100, w, 26); c.fillStyle = '#ea580c'; c.fillRect(0, 128, w, 10); c.fillStyle = '#0c4a6e'; c.font = `900 46px ${FONT}`; c.textAlign = 'center'; c.fillText('無人機機動指揮車', w / 2, 72); });
+  const side = M(0xffffff, { map: vt });
+  const body = mesh(new THREE.BoxGeometry(2.4, 2.4, 5.6), [M(0xf8fafc), M(0xf8fafc), M(0xf1f5f9), M(0x333333), M(0xf8fafc), M(0xf8fafc)]); body.position.set(0, 1.6, 0.4); g.add(body);
+  for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 1.7), side.clone()); p.position.set(s * 1.205, 1.7, 0.4); p.rotation.y = s * Math.PI / 2; g.add(p); }
+  put(g, Box(2.3, 1.6, 1.6, M(0xf8fafc)), 0, 1.2, -3.0); put(g, Box(2.1, 0.8, 0.05, M(0x1e293b, { metalness: .5, roughness: .1 })), 0, 1.6, -3.81);
+  for (const [x, z] of [[1.2, 2], [-1.2, 2], [1.2, -2.8], [-1.2, -2.8]]) { const w = put(g, Cyl(0.45, 0.45, 0.3, M(0x111111)), x, 0.45, z); w.rotation.z = Math.PI / 2; }
+  put(g, Cyl(0.06, 0.06, 1.6, M(0x6b7280)), 0.6, 3.6, 2.2);
+  const dishG = new THREE.Group(); dishG.position.set(-0.4, 3.05, 1.6); g.add(dishG);
+  const pts = []; for (let i = 0; i <= 8; i++) { const r = i * 0.08; pts.push(new THREE.Vector2(r, r * r * 0.5)); }
+  const dish = mesh(new THREE.LatheGeometry(pts, 20), M(0xe5e7eb, { side: THREE.DoubleSide })); dish.rotation.x = -0.9; dish.position.y = 0.4; dishG.add(dish);
+  put(dishG, Cyl(0.05, 0.08, 0.4, M(0x6b7280)), 0, 0.2, 0);
+  const beacon = put(g, Sph(0.12, new THREE.MeshStandardMaterial({ color: 0xff8800, emissive: 0xff8800, emissiveIntensity: 2 })), 0.6, 4.45, 2.2);
+  makeClickable(g, { title: '無人機機動指揮車', html: `<p>外勤任務（如救災、搜救、大型活動空拍）時使用的<b>行動指揮中心</b>：車上有發電機、衛星通訊天線、多螢幕監控與備用電池充電設備。</p><p>車頂的<b>衛星天線</b>持續轉動追蹤衛星，確保偏遠地區也能與指揮中心連線。</p>` });
+  return { g, dishG, beacon };
+})();
+
+/* 雲 */
+const clouds = [];
+for (let i = 0; i < 12; i++) {
+  const g = new THREE.Group(); const cm = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 });
+  for (let k = 0; k < 6; k++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(5, 9), 1), cm); s.position.set(rand(-10, 10), rand(-2, 3), rand(-5, 5)); s.scale.y = 0.6; g.add(s); }
+  g.position.set(rand(-300, 300), rand(110, 160), rand(-300, 300)); scene.add(g); clouds.push(g);
+}
+/* 雨 */
+const RN = 3500, rainGeo = new THREE.BufferGeometry(), rainPos = new Float32Array(RN * 6);
+for (let i = 0; i < RN; i++) { const x = rand(-70, 70), y = rand(0, 60), z = rand(-70, 70); rainPos.set([x, y, z, x, y - 0.6, z], i * 6); }
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0xc7d7e6, transparent: true, opacity: 0.45 }));
+rain.visible = false; rain.frustumCulled = false; scene.add(rain);
+function updateRain(dt) {
+  if (!rain.visible) return; const c = controls.target;
+  for (let i = 0; i < RN; i++) {
+    const o = i * 6; let x = rainPos[o] + wind.vec.x * 0.4 * dt, y = rainPos[o + 1] - 20 * dt, z = rainPos[o + 2] + wind.vec.z * 0.4 * dt;
+    if (y < 0) { y = 60; x = c.x + rand(-70, 70); z = c.z + rand(-70, 70); }
+    rainPos[o] = x; rainPos[o + 1] = y; rainPos[o + 2] = z; rainPos[o + 3] = x - wind.vec.x * 0.03; rainPos[o + 4] = y - 0.7; rainPos[o + 5] = z - wind.vec.z * 0.03;
+  }
+  rainGeo.attributes.position.needsUpdate = true;
+}
+function setRain(on) {
+  weather.rain = on; rain.visible = on; weather.hum = on ? 94 : 66; weather.vis = on ? 3 : 10;
+  sun.intensity = on ? 0.9 : 2.6; hemi.intensity = on ? 0.8 : 1.05;
+  scene.fog.color.copy(on ? FOG_RAIN : FOG_CLEAR); scene.fog.near = on ? 60 : 160; scene.fog.far = on ? 300 : 520;
+  sky.material.uniforms.top.value.set(on ? 0x6b7785 : 0x2f7fd0); sky.material.uniforms.bottom.value.set(on ? 0xa4adb6 : 0xd9ecf7);
+  clouds.forEach(c => c.children.forEach(m => m.material.color.set(on ? 0x8a939c : 0xffffff)));
+  Sound.setRain(on);
+}
+
+/* ============================== 地面控制站 GCS ============================== */
+const gcs = (() => {
+  const g = new THREE.Group(); g.position.set(-18, 0, 26); g.rotation.y = 0.9; scene.add(g);
+  const poleM = M(0x9ca3af, { metalness: .6 });
+  for (const [x, z] of [[-2.8, -1.9], [2.8, -1.9], [-2.8, 1.9], [2.8, 1.9]]) put(g, Cyl(0.05, 0.05, 2.7, poleM), x, 1.35, z);
+  const roofTex = canvasTex(256, 256, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#f8fafc' : '#0369a1'; c.fillRect(i * 32, 0, 32, h); } });
+  const roof = mesh(new THREE.ConeGeometry(4.4, 1.3, 4, 1), M(0xffffff, { map: roofTex, side: THREE.DoubleSide })); roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, 0.72); roof.position.y = 3.35; g.add(roof);
+  const valTex = canvasTex(512, 64, (c, w, h) => { c.fillStyle = '#0369a1'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = `900 38px ${FONT}`; c.textAlign = 'center'; c.fillText('地面控制站 GCS', w / 2, 46); });
+  put(g, Box(6.2, 0.4, 0.04, M(0xffffff, { map: valTex })), 0, 2.6, 1.95);
+  put(g, Box(5, 0.08, 1.1, M(0xe5e7eb)), 0, 0.8, -0.2);
+  for (const [x, z] of [[-2.3, -0.6], [2.3, -0.6], [-2.3, 0.2], [2.3, 0.2]]) put(g, Box(0.06, 0.8, 0.06, M(0x4b5563)), x, 0.4, z);
+  const mons = [];
+  [[-1.65, 512, 300], [0, 512, 300], [1.65, 512, 288]].forEach(([x, pw, ph], i) => {
+    const m = Monitor(1.55, 0.9, pw, ph); m.group.position.set(x, 1.6, -0.45); m.group.rotation.y = -x * 0.12; g.add(m.group);
+    put(g, Box(0.06, 0.8, 0.06, M(0x1f2937)), x, 1.0, -0.5); mons.push(m);
+  });
+  // 筆電
+  put(g, Box(0.45, 0.02, 0.32, M(0x9ca3af, { metalness: .6 })), -0.8, 0.85, 0.05);
+  const lap = Screen(0.44, 0.28, 128, 80); lap.mesh.position.set(-0.8, 1.0, -0.1); lap.mesh.rotation.x = -0.2; g.add(lap.mesh);
+  // 遙控器放在桌上
+  put(g, Box(0.3, 0.05, 0.16, M(0x374151)), 0.9, 0.86, 0.1);
+  // 追蹤天線
+  const tri = new THREE.Group(); tri.position.set(3.6, 0, -0.6); g.add(tri);
+  for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2; tri.add(rod(V(Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5), V(0, 1.6, 0), 0.025, M(0x374151))); }
+  put(tri, Cyl(0.04, 0.04, 0.6, M(0x374151)), 0, 1.9, 0);
+  const head = new THREE.Group(); head.position.set(0, 2.25, 0); tri.add(head);
+  put(head, Box(0.55, 0.55, 0.08, M(0xf1f5f9)), 0, 0, 0.05); put(head, Box(0.12, 0.12, 0.12, M(0x111827)), 0, 0, -0.05);
+  // 椅子 & 冰桶
+  for (const x of [-1.2, 1.2]) { put(g, Box(0.5, 0.05, 0.5, M(0x1e3a8a)), x, 0.48, 0.9); put(g, Box(0.5, 0.5, 0.05, M(0x1e3a8a)), x, 0.75, 1.15); for (const [dx, dz] of [[-.22, .68], [.22, .68], [-.22, 1.12], [.22, 1.12]]) put(g, Cyl(0.02, 0.02, 0.46, M(0x9ca3af)), x + dx, 0.23, dz); }
+  put(g, Box(0.7, 0.45, 0.45, M(0xdc2626)), -3.6, 0.23, 0.8); put(g, Box(0.72, 0.08, 0.47, M(0xf8fafc)), -3.6, 0.48, 0.8);
+  put(g, Box(0.9, 0.6, 0.6, M(0x166534)), -3.6, 0.3, -1.2);
+  makeClickable(g, { title: '地面控制站（GCS）', html: `<p><b>Ground Control Station</b> 是飛行任務的指揮中心，三台螢幕分別顯示：</p><ul><li><b>左：飛行遙測</b>——姿態儀、高度、速度、航向、電量、衛星數。</li><li><b>中：雷達地圖</b>——所有無人機位置、障礙門、起降坪與雷達掃描。</li><li><b>右：即時影像（FPV）</b>——訓練機雲台相機傳回的畫面。</li></ul><p>右側的<b>追蹤天線</b>會自動轉向訓練機，維持最佳通訊訊號。</p>` });
+  return { g, tele: mons[0].s, map: mons[1].s, fpvMon: mons[2], lap, head };
+})();
+/* FPV 即時影像 */
+const fpvCam = new THREE.PerspectiveCamera(72, 16 / 9, 0.1, 800);
+const fpvRT = new THREE.WebGLRenderTarget(448, 252);
+gcs.fpvMon.s.mesh.material.map = fpvRT.texture; gcs.fpvMon.s.mesh.material.needsUpdate = true;
+const fpvOverlay = Screen(1.55, 0.9, 512, 300, true); fpvOverlay.mesh.position.z = 0.045; gcs.fpvMon.group.add(fpvOverlay.mesh);
+
+/* ============================== 氣象站、風向袋、白板、標竿 ============================== */
+const wx = (() => {
+  const g = new THREE.Group(); g.position.set(-36, 0, 27); scene.add(g);
+  const mM = M(0xd1d5db, { metalness: .6, roughness: .3 });
+  put(g, Cyl(0.08, 0.1, 6, mM), 0, 3, 0); put(g, Box(1.8, 0.06, 0.06, mM), 0, 5.6, 0);
+  const anem = new THREE.Group(); anem.position.set(0.85, 5.95, 0); g.add(anem);
+  put(g, Cyl(0.02, 0.02, 0.35, mM), 0.85, 5.75, 0);
+  const cupGeo = new THREE.SphereGeometry(0.09, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+  for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2; anem.add(rod(V(0, 0, 0), V(Math.cos(a) * 0.35, 0, Math.sin(a) * 0.35), 0.012, mM)); const c = mesh(cupGeo, M(0x111827, { side: THREE.DoubleSide })); c.position.set(Math.cos(a) * 0.35, 0, Math.sin(a) * 0.35); c.rotation.set(0, -a, Math.PI / 2); anem.add(c); }
+  const vane = new THREE.Group(); vane.position.set(-0.85, 5.95, 0); g.add(vane);
+  put(g, Cyl(0.02, 0.02, 0.35, mM), -0.85, 5.75, 0);
+  vane.add(rod(V(0, 0, -0.5), V(0, 0, 0.45), 0.015, mM));
+  put(vane, Box(0.02, 0.22, 0.28, M(0xdc2626)), 0, 0, -0.45);
+  const tip = put(vane, mesh(new THREE.ConeGeometry(0.06, 0.18, 8), M(0xdc2626)), 0, 0, 0.5); tip.rotation.x = Math.PI / 2;
+  put(g, Box(0.6, 0.04, 0.45, M(0x1e3a8a, { metalness: .4 })), 0, 3.6, 0.3).rotation.x = -0.6;
+  put(g, Box(0.35, 0.45, 0.2, M(0xf1f5f9)), 0, 2.0, 0.15);
+  // 百葉箱
+  const sh = new THREE.Group(); sh.position.set(1.8, 0, 1.4); g.add(sh);
+  put(sh, Box(0.75, 0.8, 0.6, M(0xffffff)), 0, 1.45, 0); put(sh, Box(0.85, 0.08, 0.7, M(0xffffff)), 0, 1.9, 0);
+  for (let k = 0; k < 6; k++) put(sh, Box(0.76, 0.02, 0.02, M(0xd1d5db)), 0, 1.15 + k * 0.1, 0.31);
+  for (const [x, z] of [[-.3, -.25], [.3, -.25], [-.3, .25], [.3, .25]]) put(sh, Box(0.05, 1.05, 0.05, M(0xffffff)), x, 0.52, z);
+  // 看板
+  const board = new THREE.Group(); board.position.set(3.6, 0, 3.4); board.rotation.y = 0.5; g.add(board);
+  for (const x of [-1.3, 1.3]) put(board, Cyl(0.06, 0.06, 3, M(0x4b5563)), x, 1.5, -0.05);
+  const mon = Monitor(2.6, 1.9, 512, 376); mon.group.position.y = 2.1; board.add(mon.group);
+  makeClickable(g, { title: '氣象站', html: `<p>飛行前一定要確認氣象。這座自動氣象站包含：</p><ul><li><b>風杯式風速計</b>：三個風杯被風吹動旋轉，轉得越快風越大。</li><li><b>風向標</b>：箭頭指向<b>風吹來的方向</b>。</li><li><b>百葉箱</b>：白色、通風、避免日照，量測準確的氣溫與濕度。</li></ul><p>旁邊的電子看板會即時顯示風速、蒲福風級、溫濕度、氣壓、地磁 Kp 指數，並給出「適飛判斷」。</p>` });
+  return { g, anem, vane, board: mon.s };
+})();
+const sock = (() => {
+  const g = new THREE.Group(); g.position.set(30, 0, 12); scene.add(g);
+  for (let k = 0; k < 7; k++) put(g, Cyl(0.1, 0.1, 1, M(k % 2 ? 0xffffff : 0xdc2626)), 0, 0.5 + k, 0);
+  put(g, Cyl(0.45, 0.45, 0.04, M(0x9ca3af, { metalness: .6 }), 20), 0, 7.02, 0);
+  const yawG = new THREE.Group(); yawG.position.set(0, 6.9, 0); g.add(yawG);
+  const liftG = new THREE.Group(); yawG.add(liftG);
+  const st = canvasTex(64, 256, (c, w, h) => { for (let i = 0; i < 5; i++) { c.fillStyle = i % 2 ? '#ffffff' : '#f97316'; c.fillRect(0, i * h / 5, w, h / 5 + 1); } });
+  const geo = new THREE.CylinderGeometry(0.42, 0.18, 2.8, 18, 8, true); geo.translate(0, -1.4, 0);
+  const s = mesh(geo, M(0xffffff, { map: st, side: THREE.DoubleSide, roughness: .8 })); liftG.add(s);
+  put(liftG, mesh(new THREE.TorusGeometry(0.42, 0.025, 6, 20), M(0x9ca3af)), 0, 0, 0).rotation.x = Math.PI / 2;
+  makeClickable(g, { title: '風向袋', html: `<p><b>風向袋（Windsock）</b>是機場與起降場最直覺的風況指示器：</p><ul><li>袋口朝向<b>風吹來的方向</b>，袋尾指向下風處。</li><li>袋子越平直、伸得越長，表示風越強。標準風向袋約在 15 節（約 7.7 m/s）時完全吹平。</li><li>起飛與降落最好<b>逆風</b>進行，較容易控制。</li></ul>` });
+  return { g, yawG, liftG };
+})();
+const wb = (() => {
+  const g = new THREE.Group(); g.position.set(-34, 0, 10); g.rotation.y = 0.35; scene.add(g);
+  for (const x of [-1.7, 1.7]) { put(g, Box(0.08, 2.6, 0.08, M(0x9ca3af)), x, 1.3, 0); put(g, Box(0.08, 0.08, 0.9, M(0x9ca3af)), x, 0.06, 0); }
+  put(g, Box(3.5, 2.05, 0.08, M(0xb0b7c0, { metalness: .5 })), 0, 1.65, 0);
+  const s = Screen(3.3, 1.9, 1024, 590); s.mesh.position.set(0, 1.65, 0.045); s.mesh.material = new THREE.MeshStandardMaterial({ map: s.tex, roughness: .35 }); g.add(s.mesh);
+  put(g, Box(3.3, 0.05, 0.12, M(0x9ca3af)), 0, 0.6, 0.08);
+  makeClickable(g, { title: '教學白板', html: `<p>戶外教學白板會同步顯示<b>目前單元的重點</b>，學員可以在場邊做筆記。切換左側單元，白板內容也會跟著更新。</p>` });
+  return { g, s };
+})();
+const pole = (() => {
+  const g = new THREE.Group(); g.position.set(9, 0, -9); scene.add(g);
+  for (let k = 0; k < 6; k++) put(g, Cyl(0.1, 0.1, 5, M(k % 2 ? 0xffffff : 0xdc2626)), 0, 2.5 + k * 5, 0);
+  for (const h of [10, 20, 30]) { put(g, mesh(new THREE.TorusGeometry(0.3, 0.05, 6, 16), M(0xfacc15)), 0, h, 0).rotation.x = Math.PI / 2; const l = makeLabel(`${h} m`, 'mlabel'); l.position.set(0.5, h, 0); g.add(l); }
+  const top = put(g, Sph(0.2, new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff0000, emissiveIntensity: 2 })), 0, 30.2, 0);
+  makeClickable(g, { title: '高度標竿', html: `<p>紅白相間、每段 5 公尺，總高 30 公尺，並在 10、20、30 公尺處加上黃色標環。</p><p>學員可以對照標竿目測高度，培養<b>高度感</b>；這在姿態模式或沒有螢幕數據時特別重要。</p>` });
+  return { g, top };
+})();
+
+/* 農田與房屋 */
+const farm = (() => {
+  const soilTex = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#6b4f32'; c.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#5a4129' : '#7a5b3b'; c.fillRect(0, i * 16, w, 16); } });
+  const soil = mesh(new THREE.PlaneGeometry(30, 22), M(0xffffff, { map: soilTex, roughness: 1 }), false, true); soil.rotation.x = -Math.PI / 2; soil.position.set(48, 0.02, 28); scene.add(soil);
+  const n = 11 * 36, crops = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.35, 0), M(0xffffff, { flatShading: true }), n);
+  const o = new THREE.Object3D(), col = new THREE.Color(); let i = 0;
+  for (let r = 0; r < 11; r++) for (let k = 0; k < 36; k++) { o.position.set(34.5 + k * 0.78, 0.3, 18 + r * 2); o.scale.set(1, rand(1.1, 1.6), 1); o.rotation.y = Math.random() * 3; o.updateMatrix(); crops.setMatrixAt(i, o.matrix); crops.setColorAt(i++, col.setHSL(rand(.24, .3), .55, rand(.32, .42))); }
+  crops.castShadow = true; scene.add(crops);
+  const shed = new THREE.Group(); shed.position.set(40, 0, 46); scene.add(shed);
+  put(shed, Box(5, 2.6, 3.5, M(0xb45309)), 0, 1.3, 0);
+  const rf = put(shed, mesh(new THREE.ConeGeometry(3.6, 1.4, 4), M(0x7f1d1d)), 0, 3.3, 0); rf.rotation.y = Math.PI / 4; rf.scale.z = 0.75;
+  put(shed, Box(1.6, 2, 0.05, M(0x3f2a14)), 0, 1, 1.78);
+  const spad = mesh(new THREE.PlaneGeometry(3.5, 3.5), M(0x9ca3af), false, true); spad.rotation.x = -Math.PI / 2; spad.position.set(28, 0.025, 40); scene.add(spad);
+  makeClickable(soil, { title: '植保農田', html: `<p>綠色的<b>六軸植保無人機</b>正依照預先規劃的航線來回噴灑：</p><ul><li>以 RTK 高精度定位，保持約 2～3 公尺的固定高度。</li><li>旋翼向下的氣流能把藥液壓到葉片背面，提高附著率。</li><li>相較人工噴灑，效率高、用藥量少，農民也不必直接接觸農藥。</li></ul><p class="warn">⚠️ 噴灑農藥屬於法規上的特定活動，須取得專業操作證及相關許可，並遵守農藥使用規範。</p>` });
+  return { soil };
+})();
+const house = (() => {
+  const g = new THREE.Group(); g.position.set(-57, 0, 40); g.rotation.y = 1.1; scene.add(g);
+  put(g, Box(6, 3.2, 5, M(0xfef3c7)), 0, 1.6, 0);
+  const rf = put(g, mesh(new THREE.ConeGeometry(4.8, 2, 4), M(0x9a3412)), 0, 4.2, 0); rf.rotation.y = Math.PI / 4; rf.scale.z = 0.85;
+  put(g, Box(1.2, 2, 0.06, M(0x7c2d12)), 1, 1, 2.52); put(g, Box(1.2, 1, 0.06, M(0x60a5fa, { metalness: .5, roughness: .2 })), -1.5, 1.8, 2.52);
+  const dp = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#334155'; c.fillRect(0, 0, w, h); c.strokeStyle = '#facc15'; c.lineWidth = 14; c.strokeRect(14, 14, w - 28, h - 28); c.fillStyle = '#facc15'; c.font = `900 46px ${FONT}`; c.textAlign = 'center'; c.fillText('📦', w / 2, 120); c.font = `900 32px ${FONT}`; c.fillText('物流投遞點', w / 2, 190); });
+  const pad2 = mesh(new THREE.PlaneGeometry(4, 4), M(0xffffff, { map: dp }), false, true); pad2.rotation.x = -Math.PI / 2; pad2.position.set(DELIV_DEST.x, 0.03, DELIV_DEST.z); scene.add(pad2);
+  const pad3 = mesh(new THREE.PlaneGeometry(4, 4), M(0xffffff, { map: dp }), false, true); pad3.rotation.x = -Math.PI / 2; pad3.position.set(DELIV_HOME.x, 0.03, DELIV_HOME.z); scene.add(pad3);
+  makeClickable(pad2, { title: '物流投遞點', html: `<p>黃色的<b>物流無人機</b>從機庫前的起降點出發，以 25 公尺高度巡航，抵達投遞點後下降、放下包裹，再自動返回。</p><ul><li>適合偏鄉、離島或山區的<b>醫療物資與急件</b>運送。</li><li>關鍵技術：精準降落、包裹釋放機構、超視距（BVLOS）通訊、航線避障。</li></ul>` });
+  return { g };
+})();
+
+/* ============================== 人物 ============================== */
+const people = [];
+function makePerson(o) {
+  const g = new THREE.Group();
+  const skinM = M(o.skin ?? 0xe8b98f), shirtM = M(o.shirt), pantsM = M(o.pants ?? 0x2f3b52), shoeM = M(0x1f1f1f), hairM = M(o.hair ?? 0x2a1a12);
+  const hip = new THREE.Group(); hip.position.y = 0.92; g.add(hip);
+  const legs = [];
+  for (const s of [-1, 1]) { const p = new THREE.Group(); p.position.set(0.1 * s, 0, 0); hip.add(p); put(p, Cyl(0.075, 0.062, 0.88, pantsM, 10), 0, -0.44, 0); put(p, Box(0.12, 0.08, 0.26, shoeM), 0, -0.88, 0.05); legs.push(p); }
+  const torso = new THREE.Group(); torso.position.y = 0.92; g.add(torso);
+  const body = put(torso, mesh(new THREE.CapsuleGeometry(0.2, 0.3, 6, 12), shirtM), 0, 0.3, 0); body.scale.set(1, 1, 0.66);
+  if (o.vest) { const v = put(torso, mesh(new THREE.CapsuleGeometry(0.212, 0.26, 6, 12), M(o.vest, { roughness: .5 })), 0, 0.32, 0); v.scale.set(1, 1, 0.72); put(torso, Box(0.44, 0.04, 0.31, new THREE.MeshStandardMaterial({ color: 0xe5e7eb, emissive: 0x777777 })), 0, 0.28, 0); }
+  put(torso, Cyl(0.05, 0.06, 0.1, skinM, 8), 0, 0.62, 0);
+  const head = new THREE.Group(); head.position.y = 0.78; head.rotation.order = 'YXZ'; torso.add(head);
+  put(head, Sph(0.12, skinM), 0, 0, 0).scale.set(1, 1.1, 1);
+  put(head, mesh(new THREE.SphereGeometry(0.127, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), hairM), 0, 0.015, -0.01).rotation.x = -0.25;
+  if (o.longHair) put(head, Box(0.24, 0.26, 0.08, hairM), 0, -0.08, -0.09);
+  for (const s of [-1, 1]) put(head, Sph(0.016, M(0x111111), 8, 6), s * 0.042, 0.02, 0.11);
+  if (o.hat === 'cap') { put(head, mesh(new THREE.SphereGeometry(0.132, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(o.hatColor || 0x1d4ed8)), 0, 0.03, 0); put(head, Box(0.2, 0.02, 0.14, M(o.hatColor || 0x1d4ed8)), 0, 0.05, 0.15); }
+  if (o.hat === 'straw') { put(head, Cyl(0.3, 0.3, 0.02, M(0xe8c872), 20), 0, 0.08, 0); put(head, Cyl(0.12, 0.14, 0.14, M(0xe8c872), 16), 0, 0.14, 0); }
+  if (o.hat === 'helmet') put(head, mesh(new THREE.SphereGeometry(0.14, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xffffff, { roughness: .3 })), 0, 0.03, 0);
+  const arms = [];
+  for (const s of [-1, 1]) {
+    const a = new THREE.Group(); a.position.set(0.25 * s, 0.52, 0); torso.add(a);
+    put(a, Cyl(0.055, 0.045, 0.58, shirtM, 8), 0, -0.29, 0); put(a, Sph(0.05, skinM, 8, 6), 0, -0.6, 0);
+    a.rotation.z = s * 0.1; arms.push(a);
+  }
+  let ctrl = null;
+  if (o.controller) {
+    ctrl = new THREE.Group(); ctrl.position.set(0, 0.22, 0.32); torso.add(ctrl);
+    put(ctrl, Box(0.24, 0.05, 0.13, M(0x374151)), 0, 0, 0);
+    for (const s of [-1, 1]) { put(ctrl, Cyl(0.008, 0.008, 0.05, M(0x111111)), s * 0.06, 0.04, 0); put(ctrl, Cyl(0.006, 0.006, 0.14, M(0x111111)), s * 0.1, 0.07, -0.06).rotation.x = -0.3; }
+    const cs = Screen(0.12, 0.07, 64, 40); cs.ctx.fillStyle = '#0ea5e9'; cs.ctx.fillRect(0, 0, 64, 40); cs.ctx.fillStyle = '#e0f2fe'; cs.ctx.fillRect(6, 6, 52, 3); cs.tex.needsUpdate = true; cs.mesh.position.set(0, 0.06, -0.08); cs.mesh.rotation.x = -0.6; ctrl.add(cs.mesh);
+    arms.forEach((a, i) => { a.rotation.x = -1.0; a.rotation.z = (i ? 1 : -1) * -0.25; });
+  }
+  if (o.clipboard) { const cb = put(arms[0], Box(0.22, 0.3, 0.02, M(0x92400e)), 0, -0.6, 0.08); cb.rotation.x = -0.5; arms[0].rotation.x = -0.9; }
+  g.position.copy(o.pos); scene.add(g);
+  const bubble = makeLabel('', 'bubble'); bubble.position.set(0, 2.25, 0); g.add(bubble);
+  const nameL = makeLabel(o.name, 'poi person', () => talk(person)); nameL.position.set(0, 2.05, 0); g.add(nameL); poiLabels.push(nameL);
+  const person = { ...o, g, hip, legs, torso, head, arms, ctrl, bubble, nameL, idx: 0, waveT: 0, talkT: 0, walkPhase: 0, baseArm: arms.map(a => a.rotation.clone()), walkI: 0, pause: 0 };
+  makeClickable(g, { person });
+  if (o.face) g.rotation.y = Math.atan2(o.face.x - o.pos.x, o.face.z - o.pos.z);
+  people.push(person); return person;
+}
+function updatePeople(dt, t) {
+  for (const p of people) {
+    let walking = false;
+    if (p.path) {
+      if (p.pause > 0) p.pause -= dt;
+      else {
+        const tg = p.path[p.walkI], d = V().subVectors(tg, p.g.position); d.y = 0; const dist = d.length();
+        if (dist < 0.1) { p.walkI = (p.walkI + 1) % p.path.length; p.pause = 3.5; }
+        else { walking = true; d.normalize(); p.g.position.addScaledVector(d, Math.min(dist, 1.3 * dt)); const ty = Math.atan2(d.x, d.z); p.g.rotation.y += angDiff(p.g.rotation.y, ty) * damp(6, dt); }
+      }
+    }
+    if (walking) {
+      p.walkPhase += dt * 7.5; const s = Math.sin(p.walkPhase);
+      p.legs[0].rotation.x = s * 0.5; p.legs[1].rotation.x = -s * 0.5;
+      p.arms[0].rotation.x = -s * 0.4; p.arms[1].rotation.x = s * 0.4;
+      p.torso.position.y = 0.92 + Math.abs(Math.cos(p.walkPhase)) * 0.03;
+    } else {
+      p.legs.forEach(l => l.rotation.x = lerp(l.rotation.x, 0, damp(6, dt)));
+      p.torso.position.y = 0.92 + Math.sin(t * 2 + p.g.position.x) * 0.006;
+      if (!p.ctrl && !p.clipboard && p.waveT <= 0) p.arms.forEach((a, i) => { a.rotation.x = lerp(a.rotation.x, p.talkT > 0 ? -0.5 + Math.sin(t * 5 + i) * 0.25 : 0, damp(5, dt)); });
+    }
+    // 揮手
+    if (p.waveT > 0) { p.waveT -= dt; const a = p.arms[1]; a.rotation.z = lerp(a.rotation.z, 2.6 + Math.sin(t * 12) * 0.35, damp(10, dt)); a.rotation.x = lerp(a.rotation.x, 0, damp(10, dt)); }
+    else if (!p.ctrl) { p.arms[1].rotation.z = lerp(p.arms[1].rotation.z, p.baseArm[1].z, damp(6, dt)); }
+    if (p.talkT > 0) { p.talkT -= dt; if (p.talkT <= 0) p.bubble.element.style.display = 'none'; }
+    // 視線
+    let look = p.lookAt ? p.lookAt() : null;
+    if (look) {
+      const dx = look.x - p.g.position.x, dz = look.z - p.g.position.z, dy = look.y - (p.g.position.y + 1.7), dh = Math.hypot(dx, dz);
+      const rel = angDiff(p.g.rotation.y, Math.atan2(dx, dz));
+      if (Math.abs(rel) > 0.9 && !walking) p.g.rotation.y += rel * damp(1.5, dt);
+      p.head.rotation.y = lerp(p.head.rotation.y, clamp(rel, -1, 1), damp(4, dt));
+      p.head.rotation.x = lerp(p.head.rotation.x, clamp(-Math.atan2(dy, dh), -0.7, 0.4), damp(4, dt));
+    } else { p.head.rotation.y = Math.sin(t * 0.4 + p.g.position.z) * 0.4; p.head.rotation.x = lerp(p.head.rotation.x, 0, damp(3, dt)); }
+  }
+}
+function talk(p) {
+  const line = p.lines[p.idx++ % p.lines.length];
+  people.forEach(o => { if (o !== p) { o.bubble.element.style.display = 'none'; o.talkT = 0; } });
+  p.bubble.element.innerHTML = `<b>${p.name}：</b>${line}`; p.bubble.element.style.display = 'block';
+  p.talkT = Math.max(5, line.length * 0.26); p.waveT = 1.6;
+  Sound.click(); Speech.speak(line, { pitch: p.pitch || 1, rate: p.rate || 1 });
+}
+makePerson({ name: '👨‍✈️ 林教官', pos: V(-15, 0, 29), shirt: 0x1e3a8a, pants: 0x1f2937, hat: 'cap', hatColor: 0x0f172a, clipboard: true, face: V(0, 0, 0), pitch: 0.85, lookAt: () => drone.pos,
+  lines: ['歡迎來到無人機飛行學院！我是林教官，負責大家的術科訓練。', '飛行前一定要完成檢查表，安全永遠是第一優先。', '記住：在台灣，一般飛行高度不得超過離地一百二十公尺，也就是四百呎。', '操作時眼睛要盯著無人機，保持在目視範圍內飛行。', '打桿要小、要慢、要柔，先把懸停練穩，再練航線。', '遇到突發狀況先別慌，先拉高、遠離人群，再判斷要返航還是降落。'] });
+makePerson({ name: '🎮 學員 小美', pos: V(-9, 0, 27.5), shirt: 0xec4899, pants: 0x334155, hair: 0x3b2314, longHair: true, controller: true, pitch: 1.35, lookAt: () => drone.pos,
+  lines: ['我正在用 Mode 2 練習：左手油門和偏航，右手控制前後左右。', '起飛前我會確認 GPS 衛星數超過十顆，返航點也已經更新了。', '對頭飛的時候左右會相反，我還在努力適應！', '教官說穿門時要提早修正高度，不要等到門前才急著打桿。'] });
+makePerson({ name: '📝 學員 阿哲', pos: V(-32.5, 0, 14), shirt: 0x16a34a, pants: 0x1e293b, clipboard: true, face: V(-34, 1, 10), pitch: 1.1, lookAt: () => V(-34, 1.6, 10),
+  lines: ['白板上是今天的重點，我正在做筆記。', '原來相鄰螺旋槳轉向相反，是為了抵消反扭力！', '鋰電池的儲存電壓是每芯三點八伏特，我要記下來。', '學科考試會考法規，禁航區和限航區一定要分清楚。'] });
+makePerson({ name: '🙋 學員 佳佳', pos: V(-36, 0, 14.6), shirt: 0xf59e0b, pants: 0x475569, hair: 0x111111, longHair: true, face: V(-34, 1, 10), pitch: 1.4, lookAt: () => V(-34, 1.6, 10),
+  lines: ['我想考普通操作證，因為我們社團的空拍機超過兩公斤了。', '教官說風向袋吹平的時候，就不適合新手練習。', '我最喜歡植保無人機，十幾分鐘就能噴完一大片田！'] });
+makePerson({ name: '🦺 安全官 王大哥', pos: V(16, 0, 29), shirt: 0x374151, vest: 0xff7a00, hat: 'helmet', face: V(0, 0, 0), pitch: 0.8, lookAt: () => drone.pos,
+  lines: ['我負責飛行場地淨空，飛行區內不能有閒雜人等。', '如果無人機失控，我會立刻吹哨警告周圍人員避難。', '橘色三角錐圍起來的範圍就是飛行管制區，請不要進入。', '觀察員要協助飛手注意周邊的鳥類、風箏和其他航空器。'] });
+makePerson({ name: '🔧 技師 阿德', pos: V(34, 0, -20), shirt: 0x0369a1, pants: 0x1e3a8a, hat: 'cap', hatColor: 0xea580c, pitch: 0.95, path: [V(34, 0, -20), V(16, 0, -6), V(40, 0, -26)],
+  lines: ['每次飛行後我都會檢查螺旋槳有沒有裂痕、電池有沒有鼓包。', '鋰電池長期不用時，要調整到儲存電壓，每芯大約三點八伏特。', '馬達有異音或摸起來特別燙，就要拆下來檢查軸承。', '韌體更新前要先看更新說明，更新後記得重新校準羅盤和 IMU。'] });
+makePerson({ name: '👨‍🌾 農友 陳伯', pos: V(30, 0, 33), shirt: 0x65a30d, pants: 0x57534e, hat: 'straw', pitch: 0.75, rate: 0.95, lookAt: () => sprayer.g.position,
+  lines: ['以前噴農藥要揹著噴桶走一整天，現在植保無人機一下子就噴完了。', '無人機噴藥比較均勻，用藥量也省很多。', '不過噴藥一定要請有專業操作證的飛手，安全最重要。'] });
+const recipient = makePerson({ name: '🏠 收件人 林小姐', pos: V(-50, 0, 46.5), shirt: 0xa855f7, pants: 0x334155, hair: 0x4a2c17, longHair: true, pitch: 1.3, lookAt: () => deliv.g.position,
+  lines: ['我住在比較偏遠的地方，無人機送貨真的好方便！', '包裹放在投遞點後，我會等無人機飛走再去拿。'] });
+
+/* ============================== POI 標籤 ============================== */
+const POIS = {
+  pad: { title: '起降坪（HOME）', cam: [V(9, 6, 12), V(0, 0.6, 0)], html: `<p>中央的 <b>H 字起降坪</b>是訓練機的起飛點與<b>返航點</b>（Home Point）。</p><ul><li>起飛前要確認返航點已正確記錄，失聯或低電量時無人機會自動飛回這裡。</li><li>起降區周圍 5 公尺內不可有人員走動。</li><li>橘色三角錐圍起的範圍是<b>飛行管制區</b>。</li></ul>` },
+  gcs: { title: '地面控制站（GCS）', cam: [V(-15.6, 1.95, 27.9), V(-18.35, 1.6, 25.72)] },
+  classroom: { title: '教學大樓', cam: [V(-30, 12, 4), V(-46, 7, -26)] },
+  hangar: { title: '機庫', cam: [V(42, 6, -6), V(42, 2, -30)] },
+  charger: { title: '電池充電站', cam: [V(45.6, 2.6, -22.2), V(47, 1.6, -26.6)] },
+  weather: { title: '氣象站', cam: [V(-26, 6, 42), V(-34, 2.8, 29)] },
+  sock: { title: '風向袋', cam: [V(38, 8, 24), V(30, 5.5, 12)] },
+  whiteboard: { title: '教學白板', cam: [V(-31.3, 3.2, 17), V(-34, 1.7, 10.2)] },
+  pole: { title: '高度標竿', cam: [V(26, 14, 14), V(9, 12, -9)] },
+  farm: { title: '植保農田', cam: [V(64, 20, 60), V(46, 2, 28)] },
+  deliv: { title: '物流投遞點', cam: [V(-30, 14, 64), V(-48, 1, 44)] },
+  van: { title: '機動指揮車', cam: [V(6, 5, 52), V(-4, 2, 42)] },
+};
+function infoFromClick(obj) { return obj.userData.info; }
+addPOI(scene, '🛬 起降坪', V(0, 1.5, 4.8), POIS.pad);
+addPOI(gcs.g, '🖥️ 地面控制站', V(0, 4.4, 0), POIS.gcs);
+addPOI(classroom.g, '🏫 教學大樓', V(0, 16.5, 0), POIS.classroom);
+addPOI(hangar.g, '🛠️ 機庫', V(0, 10.5, 0), POIS.hangar);
+addPOI(hangar.charger, '🔋 充電站', V(0, 2.8, 0), POIS.charger);
+addPOI(wx.g, '🌡️ 氣象站', V(0, 7, 0), POIS.weather);
+addPOI(sock.g, '🎐 風向袋', V(0, 8.2, 0), POIS.sock);
+addPOI(wb.g, '📋 教學白板', V(0, 3.2, 0), POIS.whiteboard);
+addPOI(pole.g, '📏 高度標竿', V(0, 31.5, 0), POIS.pole);
+addPOI(scene, '🌾 植保農田', V(48, 3, 28), POIS.farm);
+addPOI(scene, '📦 物流投遞點', V(DELIV_DEST.x, 2.5, DELIV_DEST.z), POIS.deliv);
+addPOI(van.g, '🚐 機動指揮車', V(0, 5, 0), POIS.van);
+// 把 makeClickable 的內容補回 POI
+POIS.gcs.html = gcs.g.userData.info.html; POIS.classroom.html = classroom.g.children[0].userData.info?.html || ''; POIS.hangar.html = hangar.g.children[0].userData.info?.html || '';
+POIS.charger.html = hangar.charger.userData.info.html; POIS.weather.html = wx.g.userData.info.html; POIS.sock.html = sock.g.userData.info.html;
+POIS.whiteboard.html = wb.g.userData.info.html; POIS.pole.html = pole.g.userData.info.html; POIS.farm.html = farm.soil.userData.info.html; POIS.van.html = van.g.userData.info.html;
+// 主訓練機與其他飛機的點擊說明
+makeClickable(D.root, { title: '訓練機 DA-1100（四旋翼）', html: `<p>學院的主力訓練機，規格如下：</p><ul><li>構型：X 型四旋翼，軸距 1100 mm</li><li>最大起飛重量：約 6.5 kg（<b>需持普通操作證</b>）</li><li>電池：6S 12000 mAh 智慧鋰電池</li><li>續航：約 30 分鐘（本模擬已加速）</li><li>最大水平速度：15 m/s（訓練限速 8 m/s）</li><li>抗風：10 m/s</li><li>定位：GPS＋北斗雙模、視覺定位</li></ul><p>到「構造與元件」單元可以把它拆開來看！</p>` });
+makeClickable(fw.g, { title: '固定翼測繪無人機', html: `<p>以機翼產生升力，<b>效率高、航程長</b>，一次可飛行 1～2 小時，適合大面積<b>航空測繪</b>。</p><ul><li>機尾的推進式螺旋槳提供推力。</li><li>轉彎時必須<b>傾斜機身（側滾）</b>，讓升力的水平分量提供向心力。</li><li>無法懸停，需要跑道、手拋或彈射起飛，回收用滑降或傘降。</li></ul>` });
+makeClickable(sprayer.g, { title: '六軸植保無人機', html: `<p>六個旋翼提供較大的載重能力，機身下方是<b>藥箱</b>，紅色噴頭裝在噴桿上。</p><ul><li>六軸以上機型在單一馬達故障時，仍有機會維持姿態安全降落（動力冗餘）。</li><li>藥箱容量常見 10～40 公升。</li></ul>` });
+makeClickable(deliv.g, { title: '物流無人機', html: `<p>正在執行包裹運送任務的四軸機，機腹以吊掛方式攜帶包裹，到達目的地後下降並釋放。</p>` });
+
+/* ============================== 法規視覺化 ============================== */
+const regVis = (() => {
+  const g = new THREE.Group(); g.visible = false; scene.add(g);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(160, 64), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
+  disc.rotation.x = -Math.PI / 2; disc.position.y = 120; g.add(disc);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(160, 0.5, 6, 96), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); ring.rotation.x = Math.PI / 2; ring.position.y = 120; g.add(ring);
+  const ln = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 120, 8), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); ln.position.set(0, 60, 0); g.add(ln);
+  const l1 = makeLabel('⬆ 法規高度上限：離地 120 公尺（400 呎）', 'poi'); l1.position.set(0, 124, 0); g.add(l1);
+  const nfz = new THREE.Mesh(new THREE.CylinderGeometry(50, 50, 160, 48, 1, true), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
+  nfz.position.set(-170, 80, -150); g.add(nfz);
+  const nfzR = new THREE.Mesh(new THREE.TorusGeometry(50, 0.6, 6, 64), new THREE.MeshBasicMaterial({ color: 0xef4444 })); nfzR.rotation.x = Math.PI / 2; nfzR.position.set(-170, 0.5, -150); g.add(nfzR);
+  const l2 = makeLabel('⛔ 禁航區（示意：機場周邊）', 'poi'); l2.element.style.borderColor = '#ef4444'; l2.position.set(-170, 165, -150); g.add(l2);
+  const fence = new THREE.Mesh(new THREE.CylinderGeometry(150, 150, 120, 64, 1, true), new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false }));
+  fence.position.y = 60; g.add(fence);
+  const l3 = makeLabel('🟩 訓練場電子圍籬：半徑 150 公尺', 'poi'); l3.position.set(150, 30, 0); g.add(l3);
+  return { g, labels: [l1, l2, l3] };
+})();
+function showReg(on) { regVis.g.visible = on; regVis.labels.forEach(l => l.visible = on); }
+showReg(false);
+/* 四力箭頭 */
+const forceVis = (() => {
+  const g = new THREE.Group(); g.visible = false; scene.add(g);
+  const mk = (dir, color, text) => { const a = new THREE.ArrowHelper(dir, V(), 1.5, color, 0.3, 0.2); g.add(a); const l = makeLabel(text, 'flabel'); l.element.style.background = '#' + new THREE.Color(color).getHexString(); g.add(l); return { a, l }; };
+  return { g, lift: mk(V(0, 1, 0), 0x22c55e, '升力'), weight: mk(V(0, -1, 0), 0xef4444, '重力'), thrust: mk(V(1, 0, 0), 0x3b82f6, '推力'), drag: mk(V(-1, 0, 0), 0xf59e0b, '阻力') };
+})();
+function showForces(on) { forceVis.g.visible = on; D.motorArrows.forEach(a => a.visible = on); ['lift', 'weight', 'thrust', 'drag'].forEach(k => forceVis[k].l.visible = on); }
+showForces(false);
+function updateForces() {
+  if (!forceVis.g.visible) return;
+  const p = drone.pos.clone(); p.y += 0.5 + D.model.position.y; forceVis.g.position.copy(p);
+  const tot = drone.motors.reduce((a, b) => a + b, 0) / 4;
+  forceVis.lift.a.setLength(0.4 + tot * 2.6, 0.3, 0.2); forceVis.lift.l.position.set(0, 0.6 + tot * 2.6, 0);
+  forceVis.weight.a.setLength(1.43, 0.3, 0.2); forceVis.weight.l.position.set(0, -1.7, 0);
+  const hv = V(drone.vel.x, 0, drone.vel.z), sp = hv.length();
+  const on = sp > 0.3; forceVis.thrust.a.visible = forceVis.drag.a.visible = on; forceVis.thrust.l.visible = forceVis.drag.l.visible = on;
+  if (on) { hv.normalize(); forceVis.thrust.a.setDirection(hv); forceVis.thrust.a.setLength(0.6 + sp * 0.25, 0.3, 0.2); forceVis.thrust.l.position.copy(hv).multiplyScalar(0.9 + sp * 0.25); forceVis.drag.a.setDirection(hv.clone().negate()); forceVis.drag.a.setLength(0.4 + sp * 0.18, 0.3, 0.2); forceVis.drag.l.position.copy(hv).multiplyScalar(-(0.7 + sp * 0.18)); }
+}
+
+/* ============================== 螢幕繪製 ============================== */
+function hdr(g, w, title, color = '#0e2a3d') { g.fillStyle = color; g.fillRect(0, 0, w, 40); g.fillStyle = '#7dd3fc'; g.font = `700 22px ${FONT}`; g.textAlign = 'left'; g.fillText(title, 14, 28); g.textAlign = 'right'; g.fillStyle = '#cbd5e1'; g.font = `500 18px ${FONT}`; g.fillText(new Date().toLocaleTimeString('zh-TW', { hour12: false }), w - 12, 27); g.textAlign = 'left'; }
+function drawAttitude(g, cx, cy, r, pitch, roll, hdg) {
+  g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip(); g.translate(cx, cy); g.rotate(roll);
+  const off = pitch * 180 / Math.PI * 3;
+  g.fillStyle = '#2b7fd4'; g.fillRect(-r * 2, -r * 3 - off, r * 4, r * 3); g.fillStyle = '#8a5a2b'; g.fillRect(-r * 2, -off, r * 4, r * 3);
+  g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(-r * 2, -off); g.lineTo(r * 2, -off); g.stroke();
+  g.font = `500 12px ${FONT}`; g.fillStyle = '#fff';
+  for (let a = -30; a <= 30; a += 10) { if (!a) continue; const y = -off - a * 3; const w = a % 20 ? 18 : 30; g.beginPath(); g.moveTo(-w, y); g.lineTo(w, y); g.stroke(); g.fillText(String(Math.abs(a)), w + 4, y + 4); }
+  g.restore();
+  g.strokeStyle = '#facc15'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx - 50, cy); g.lineTo(cx - 16, cy); g.lineTo(cx - 8, cy + 8); g.moveTo(cx + 50, cy); g.lineTo(cx + 16, cy); g.lineTo(cx + 8, cy + 8); g.stroke();
+  g.fillStyle = '#facc15'; g.beginPath(); g.arc(cx, cy, 4, 0, 7); g.fill();
+  g.strokeStyle = '#94a3b8'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+}
+function drawTelemetry() {
+  const s = gcs.tele, g = s.ctx, w = s.w, h = s.h;
+  g.fillStyle = '#06121c'; g.fillRect(0, 0, w, h); hdr(g, w, '飛行遙測 TELEMETRY');
+  const hdg = (((-drone.yaw * 180 / Math.PI) % 360) + 360) % 360;
+  drawAttitude(g, 120, 168, 100, drone.pitch, drone.roll, hdg);
+  const hs = Math.hypot(drone.vel.x, drone.vel.z), dist = Math.hypot(drone.pos.x - drone.home.x, drone.pos.z - drone.home.z);
+  const rows = [['高度 ALT', drone.pos.y.toFixed(1) + ' m'], ['水平速度', hs.toFixed(1) + ' m/s'], ['垂直速度', drone.vel.y.toFixed(1) + ' m/s'], ['航向 HDG', hdg.toFixed(0).padStart(3, '0') + '°'], ['距離 HOME', dist.toFixed(0) + ' m'], ['衛星 SAT', drone.sats + ' 顆'], ['模式', drone.mode === 'GPS' ? 'GPS 定位' : '姿態 ATTI'], ['飛行時間', fmtTime(drone.flightTime)]];
+  g.font = `500 17px ${FONT}`;
+  rows.forEach(([k, v], i) => { const y = 72 + i * 26; g.fillStyle = '#94a3b8'; g.fillText(k, 244, y); g.fillStyle = '#e2f2ff'; g.textAlign = 'right'; g.fillText(v, w - 14, y); g.textAlign = 'left'; });
+  const b = drone.battery; g.fillStyle = '#1e293b'; rr(g, 244, 276, 250, 16, 6); g.fill();
+  g.fillStyle = b > 25 ? '#22c55e' : b > 12 ? '#f59e0b' : '#ef4444'; rr(g, 244, 276, 250 * b / 100, 16, 6); g.fill();
+  g.fillStyle = '#fff'; g.font = `700 13px ${FONT}`; g.fillText(`電池 ${b.toFixed(0)}%  ${(6 * (3.5 + 0.7 * b / 100)).toFixed(1)} V`, 252, 289);
+  s.tex.needsUpdate = true;
+}
+const fmtTime = t => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function drawMap() {
+  const s = gcs.map, g = s.ctx, w = s.w, h = s.h, cx = w / 2, cy = 40 + (h - 40) / 2 - 4, sc = 1.9;
+  g.fillStyle = '#04150f'; g.fillRect(0, 0, w, h); hdr(g, w, '雷達地圖 RADAR MAP', '#0b2e22');
+  g.save(); g.beginPath(); g.rect(0, 40, w, h - 40); g.clip();
+  g.strokeStyle = 'rgba(34,197,94,.15)'; g.lineWidth = 1;
+  for (let x = -200; x <= 200; x += 10) { g.beginPath(); g.moveTo(cx + x * sc, 40); g.lineTo(cx + x * sc, h); g.stroke(); g.beginPath(); g.moveTo(0, cy + x * sc); g.lineTo(w, cy + x * sc); g.stroke(); }
+  g.strokeStyle = 'rgba(34,197,94,.45)';
+  [25, 50, 75].forEach(r => { g.beginPath(); g.arc(cx, cy, r * sc, 0, Math.PI * 2); g.stroke(); });
+  const ra = -classroom.radar.rotation.y; const rp = V(-46 + 8, 0, -30 - 3);
+  const sx = cx + rp.x * sc, sy = cy + rp.z * sc;
+  const gr = g.createRadialGradient(sx, sy, 0, sx, sy, 320); gr.addColorStop(0, 'rgba(34,197,94,.35)'); gr.addColorStop(1, 'rgba(34,197,94,0)');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(sx, sy); g.arc(sx, sy, 320, ra - 0.5, ra); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(148,163,184,.5)'; g.fillRect(cx + (-59) * sc, cy + (-37) * sc, 26 * sc, 14 * sc); g.fillRect(cx + 33 * sc, cy + (-45) * sc, 18 * sc, 22 * sc);
+  g.fillStyle = 'rgba(132,204,22,.35)'; g.fillRect(cx + 33 * sc, cy + 17 * sc, 30 * sc, 22 * sc);
+  gates.forEach((gt, i) => { g.strokeStyle = gt.css; g.lineWidth = 4; const p = V(-gt.d.z, 0, gt.d.x).multiplyScalar(2.1); g.beginPath(); g.moveTo(cx + (gt.c.x - p.x) * sc, cy + (gt.c.z - p.z) * sc); g.lineTo(cx + (gt.c.x + p.x) * sc, cy + (gt.c.z + p.z) * sc); g.stroke(); });
+  g.fillStyle = '#facc15'; g.font = `900 16px ${FONT}`; g.textAlign = 'center'; g.fillText('H', cx, cy + 6);
+  const dot = (p, c, t) => { g.fillStyle = c; g.beginPath(); g.arc(cx + p.x * sc, cy + p.z * sc, 5, 0, 7); g.fill(); g.font = `500 12px ${FONT}`; g.fillText(t, cx + p.x * sc, cy + p.z * sc - 9); };
+  dot(fw.g.position, '#60a5fa', '固定翼'); dot(sprayer.g.position, '#4ade80', '植保機'); dot(deliv.g.position, '#facc15', '物流機');
+  cars.forEach(o => { g.fillStyle = '#94a3b8'; g.fillRect(cx + o.c.g.position.x * sc - 2, cy + o.c.g.position.z * sc - 2, 4, 4); });
+  const dx = cx + drone.pos.x * sc, dy = cy + drone.pos.z * sc;
+  g.save(); g.translate(dx, dy); g.rotate(-drone.yaw); g.fillStyle = '#fb923c'; g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 9); g.lineTo(0, 4); g.lineTo(-8, 9); g.closePath(); g.fill(); g.restore();
+  g.fillStyle = '#fed7aa'; g.font = `700 12px ${FONT}`; g.fillText('訓練機', dx, dy + 22);
+  g.restore(); g.textAlign = 'left';
+  g.fillStyle = '#86efac'; g.font = `500 13px ${FONT}`; g.fillText('N ↑   圈距 25 m', 12, h - 10);
+  s.tex.needsUpdate = true;
+}
+function drawFPVOverlay() {
+  const s = fpvOverlay, g = s.ctx, w = s.w, h = s.h; g.clearRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3;
+  const c = 26;[[12, 12, 1, 1], [w - 12, 12, -1, 1], [12, h - 12, 1, -1], [w - 12, h - 12, -1, -1]].forEach(([x, y, a, b]) => { g.beginPath(); g.moveTo(x, y + b * c); g.lineTo(x, y); g.lineTo(x + a * c, y); g.stroke(); });
+  g.beginPath(); g.moveTo(w / 2 - 20, h / 2); g.lineTo(w / 2 + 20, h / 2); g.moveTo(w / 2, h / 2 - 20); g.lineTo(w / 2, h / 2 + 20); g.stroke();
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, h - 40, w, 40);
+  g.fillStyle = '#fff'; g.font = `700 18px ${FONT}`;
+  g.fillText(`H ${drone.pos.y.toFixed(1)}m  S ${Math.hypot(drone.vel.x, drone.vel.z).toFixed(1)}m/s  🔋${drone.battery.toFixed(0)}%`, 14, h - 14);
+  if (Math.sin(elapsed * 5) > 0) { g.fillStyle = '#ef4444'; g.beginPath(); g.arc(w - 70, 30, 8, 0, 7); g.fill(); }
+  g.fillStyle = '#fff'; g.fillText('REC', w - 56, 37); g.fillText('4K 30fps', 20, 36);
+  s.tex.needsUpdate = true;
+}
+function drawWeather() {
+  const s = wx.board, g = s.ctx, w = s.w, h = s.h;
+  g.fillStyle = '#071526'; g.fillRect(0, 0, w, h); hdr(g, w, '氣象站 WEATHER');
+  const ms = wind.speed, bf = beaufort(ms), from = bearingOf(-wind.vec.x, -wind.vec.z);
+  g.fillStyle = '#94a3b8'; g.font = `500 18px ${FONT}`; g.fillText('風速', 18, 74);
+  g.fillStyle = '#fff'; g.font = `900 64px ${FONT}`; g.fillText(ms.toFixed(1), 18, 136); g.font = `700 22px ${FONT}`; g.fillText('m/s', 150, 136);
+  g.fillStyle = '#fde68a'; g.font = `700 20px ${FONT}`; g.fillText(`蒲福 ${bf} 級 · 陣風 ${(wind.base * 1.4).toFixed(1)}`, 18, 168);
+  const cx = 400, cy = 128, r = 70; g.strokeStyle = '#334155'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+  g.fillStyle = '#cbd5e1'; g.font = `700 16px ${FONT}`; g.textAlign = 'center'; g.fillText('北', cx, cy - r + 20); g.fillText('南', cx, cy + r - 8); g.fillText('東', cx + r - 14, cy + 6); g.fillText('西', cx - r + 14, cy + 6);
+  const a = (from - 90) * Math.PI / 180; g.strokeStyle = '#38bdf8'; g.lineWidth = 6; g.beginPath(); g.moveTo(cx + Math.cos(a) * (r - 8), cy + Math.sin(a) * (r - 8)); g.lineTo(cx - Math.cos(a) * (r - 24), cy - Math.sin(a) * (r - 24)); g.stroke();
+  g.fillStyle = '#38bdf8'; g.beginPath(); const bx = cx - Math.cos(a) * (r - 18), by = cy - Math.sin(a) * (r - 18); g.moveTo(bx - Math.cos(a) * 14 + Math.sin(a) * 10, by - Math.sin(a) * 14 - Math.cos(a) * 10); g.lineTo(bx - Math.cos(a) * 14 - Math.sin(a) * 10, by - Math.sin(a) * 14 + Math.cos(a) * 10); g.lineTo(bx - Math.cos(a) * 30, by - Math.sin(a) * 30); g.fill();
+  g.fillStyle = '#e2e8f0'; g.font = `500 15px ${FONT}`; g.fillText(`${compass16(from)}風 ${from.toFixed(0)}°`, cx, cy + r + 22); g.textAlign = 'left';
+  const rows = [['氣溫', weather.temp.toFixed(1) + ' °C'], ['濕度', weather.hum + ' %'], ['氣壓', weather.press + ' hPa'], ['地磁 Kp', String(weather.kp)], ['能見度', weather.vis + ' km'], ['降雨', weather.rain ? '中雨' : '無']];
+  g.font = `500 18px ${FONT}`;
+  rows.forEach(([k, v], i) => { const x = 18 + (i % 3) * 165, y = 232 + Math.floor(i / 3) * 34; g.fillStyle = '#94a3b8'; g.fillText(k, x, y); g.fillStyle = '#fff'; g.fillText(v, x + 72, y); });
+  let st = ['✔ 適合飛行', '#16a34a']; if (weather.rain || ms > 10) st = ['✖ 不建議飛行', '#dc2626']; else if (ms > 5.5) st = ['⚠ 謹慎飛行（新手勿飛）', '#d97706'];
+  g.fillStyle = st[1]; rr(g, 14, 300, w - 28, 60, 12); g.fill(); g.fillStyle = '#fff'; g.font = `900 30px ${FONT}`; g.textAlign = 'center'; g.fillText(st[0], w / 2, 341); g.textAlign = 'left';
+  s.tex.needsUpdate = true;
+}
+const bats = [{ p: 35 }, { p: 72 }, { p: 100, t: 0 }, { p: 12 }];
+function drawCharger(dt) {
+  const s = hangar.cmon, g = s.ctx, w = s.w, h = s.h;
+  g.fillStyle = '#05140c'; g.fillRect(0, 0, w, h); hdr(g, w, '智慧充電站 CHARGER', '#0b3a20');
+  bats.forEach((b, i) => {
+    if (b.p < 100) b.p = Math.min(100, b.p + dt * 1.2); else { b.t = (b.t || 0) + dt; if (b.t > 25) { b.p = rand(10, 30); b.t = 0; } }
+    const x = 10 + i * 125, y = 50; g.fillStyle = '#0f2a1b'; rr(g, x, y, 115, 176, 10); g.fill();
+    g.fillStyle = '#cbd5e1'; g.font = `700 15px ${FONT}`; g.fillText(`電池 #${i + 1}`, x + 10, y + 22);
+    g.strokeStyle = '#94a3b8'; g.lineWidth = 2; g.strokeRect(x + 14, y + 34, 70, 30); g.fillStyle = '#94a3b8'; g.fillRect(x + 84, y + 42, 6, 14);
+    g.fillStyle = b.p >= 100 ? '#22c55e' : b.p > 50 ? '#84cc16' : b.p > 25 ? '#f59e0b' : '#ef4444'; g.fillRect(x + 16, y + 36, 66 * b.p / 100, 26);
+    g.fillStyle = '#fff'; g.font = `900 22px ${FONT}`; g.fillText(`${b.p.toFixed(0)}%`, x + 14, y + 92);
+    const cv = 3.5 + 0.7 * b.p / 100; g.font = `500 12px ${FONT}`; g.fillStyle = '#a7f3d0';
+    for (let k = 0; k < 6; k++) g.fillText(`C${k + 1} ${(cv + Math.sin(i * 3 + k) * 0.006).toFixed(2)}V`, x + 10 + (k % 2) * 54, y + 112 + Math.floor(k / 2) * 16);
+    g.fillStyle = b.p >= 100 ? '#4ade80' : '#fde047'; g.font = `700 13px ${FONT}`; g.fillText(b.p >= 100 ? '✔ 已充滿' : '⚡ 平衡充電中', x + 10, y + 168);
+    const led = hangar.batLeds[i].material; const c = b.p >= 100 ? 0x22c55e : (Math.sin(elapsed * 4 + i) > 0 ? 0xfacc15 : 0x3f3f00); led.color.setHex(c); led.emissive.setHex(c);
+  });
+  s.tex.needsUpdate = true;
+}
+const ledTips = ['★ 飛行前務必完成檢查表 ★', '飛行高度不得超過離地 120 公尺', '保持目視範圍內飛行', '不得於人群聚集上空飛行', '250 公克以上無人機須註冊', '鋰電池充電時請勿離開', '強風、下雨請勿飛行', '禁航區、限航區未經許可不得飛行'];
+const ledState = { x: 0, text: ledTips.join('　　◆　　') };
+function drawLED(dt) {
+  const s = classroom.led, g = s.ctx, w = s.w, h = s.h;
+  g.fillStyle = '#050505'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#ff9d00'; g.font = `900 120px ${FONT}`; g.textBaseline = 'middle';
+  const tw = g.measureText(ledState.text).width; ledState.x -= dt * 180; if (ledState.x < -tw) ledState.x = w;
+  g.save(); g.beginPath(); g.rect(260, 0, w - 260, h); g.clip(); g.fillText(ledState.text, 260 + ledState.x, h / 2 + 6); g.restore();
+  g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, 250, h);
+  g.fillStyle = '#22d3ee'; g.font = `900 78px ${FONT}`; g.fillText(new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' }), 18, 110);
+  g.fillStyle = '#a3e635'; g.font = `700 48px ${FONT}`; g.fillText(`${weather.temp}°C  ${wind.speed.toFixed(0)}m/s`, 14, 214);
+  g.textBaseline = 'alphabetic';
+  g.fillStyle = 'rgba(0,0,0,.35)'; for (let y = 0; y < h; y += 6) g.fillRect(0, y, w, 2); for (let x = 0; x < w; x += 6) g.fillRect(x, 0, 2, h);
+  s.tex.needsUpdate = true;
+}
+function drawLaptop() {
+  const s = gcs.lap, g = s.ctx; g.fillStyle = '#0f172a'; g.fillRect(0, 0, 128, 80);
+  g.fillStyle = '#38bdf8'; g.font = `700 11px ${FONT}`; g.fillText('航線規劃', 6, 14);
+  g.strokeStyle = '#facc15'; g.lineWidth = 2; g.beginPath(); gates.forEach((gt, i) => { const x = 64 + gt.c.x * 1.6, y = 46 + gt.c.z * 1.2; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.stroke();
+  g.fillStyle = '#fb923c'; g.beginPath(); g.arc(64 + drone.pos.x * 1.6, 46 + drone.pos.z * 1.2, 3, 0, 7); g.fill();
+  s.tex.needsUpdate = true;
+}
+function drawWhiteboard(L) {
+  const s = wb.s, g = s.ctx, w = s.w, h = s.h;
+  g.fillStyle = '#fbfbf8'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#1d4ed8'; g.font = `900 52px ${FONT}`; g.fillText(`${L.icon} ${L.title}`, 40, 80);
+  g.strokeStyle = '#1d4ed8'; g.lineWidth = 4; g.beginPath(); g.moveTo(40, 100); g.lineTo(w - 300, 104); g.stroke();
+  g.font = `700 34px ${FONT}`;
+  (L.board || []).forEach((t, i) => { g.fillStyle = i % 2 ? '#b91c1c' : '#111827'; g.fillText('• ' + t, 50, 160 + i * 66); });
+  // 小塗鴉：四軸示意
+  const cx = w - 150, cy = 170; g.strokeStyle = '#111827'; g.lineWidth = 5; g.beginPath(); g.moveTo(cx - 70, cy - 70); g.lineTo(cx + 70, cy + 70); g.moveTo(cx + 70, cy - 70); g.lineTo(cx - 70, cy + 70); g.stroke();
+  [[-70, -70, '↺', '#111827'], [70, -70, '↻', '#b91c1c'], [-70, 70, '↻', '#b91c1c'], [70, 70, '↺', '#111827']].forEach(([x, y, t, c]) => { g.strokeStyle = c; g.beginPath(); g.arc(cx + x, cy + y, 36, 0, 7); g.stroke(); g.fillStyle = c; g.font = `900 34px ${FONT}`; g.textAlign = 'center'; g.fillText(t, cx + x, cy + y + 12); g.textAlign = 'left'; });
+  g.fillStyle = '#111827'; g.fillRect(cx - 18, cy - 24, 36, 48); g.fillStyle = '#15803d'; g.font = `700 24px ${FONT}`; g.textAlign = 'center'; g.fillText('▲ 機頭', cx, cy - 110); g.textAlign = 'left';
+  s.tex.needsUpdate = true;
+}
+
+/* HUD 小畫布：馬達與搖桿 */
+const hudC = $('#hudCanvas'), hg = hudC.getContext('2d');
+function drawHUDCanvas() {
+  const w = hudC.width, h = hudC.height; hg.clearRect(0, 0, w, h);
+  hg.fillStyle = '#9db1c7'; hg.font = `700 22px ${FONT}`; hg.fillText('馬達轉速', 14, 30); hg.fillText(`搖桿（Mode ${stickMode}）`, 300, 30);
+  const cx = 140, cy = 112, pos = [[1, -1], [-1, -1], [-1, 1], [1, 1]], spin = ['↺', '↻', '↺', '↻'], name = ['右前', '左前', '左後', '右後'];
+  hg.strokeStyle = '#475569'; hg.lineWidth = 6; hg.beginPath(); hg.moveTo(cx - 56, cy - 56); hg.lineTo(cx + 56, cy + 56); hg.moveTo(cx + 56, cy - 56); hg.lineTo(cx - 56, cy + 56); hg.stroke();
+  hg.fillStyle = '#334155'; hg.fillRect(cx - 14, cy - 20, 28, 40); hg.fillStyle = '#22c55e'; hg.beginPath(); hg.moveTo(cx, cy - 34); hg.lineTo(cx - 8, cy - 22); hg.lineTo(cx + 8, cy - 22); hg.fill();
+  pos.forEach(([x, y], i) => {
+    const m = drone.motors[i], px = cx + x * 64, py = cy + y * 56;
+    hg.fillStyle = '#0f172a'; hg.beginPath(); hg.arc(px, py, 30, 0, 7); hg.fill();
+    hg.strokeStyle = `hsl(${120 - m * 120},90%,55%)`; hg.lineWidth = 7; hg.beginPath(); hg.arc(px, py, 26, -Math.PI / 2, -Math.PI / 2 + m * Math.PI * 2); hg.stroke();
+    hg.fillStyle = '#fff'; hg.font = `700 17px ${FONT}`; hg.textAlign = 'center'; hg.fillText(`${(m * 100).toFixed(0)}`, px, py + 2); hg.font = `500 13px ${FONT}`; hg.fillStyle = '#9db1c7'; hg.fillText(`${name[i]}${spin[i]}`, px, py + 18); hg.textAlign = 'left';
+  });
+  const inp = drone.input; const L = stickMode === 2 ? [inp.yaw, inp.thr] : [inp.yaw, inp.pitch], R = stickMode === 2 ? [inp.roll, inp.pitch] : [inp.roll, inp.thr];
+  [[L, 300, stickMode === 2 ? '油門/偏航' : '俯仰/偏航'], [R, 430, stickMode === 2 ? '俯仰/橫滾' : '油門/橫滾']].forEach(([v, x, t]) => {
+    hg.strokeStyle = '#475569'; hg.lineWidth = 3; hg.strokeRect(x, 50, 110, 110); hg.beginPath(); hg.moveTo(x + 55, 50); hg.lineTo(x + 55, 160); hg.moveTo(x, 105); hg.lineTo(x + 110, 105); hg.stroke();
+    hg.fillStyle = '#38bdf8'; hg.beginPath(); hg.arc(x + 55 + v[0] * 45, 105 - v[1] * 45, 11, 0, 7); hg.fill();
+    hg.fillStyle = '#cbd5e1'; hg.font = `500 16px ${FONT}`; hg.textAlign = 'center'; hg.fillText(t, x + 55, 188); hg.textAlign = 'left';
+  });
+}
+
+/* ============================== 音效（Tone.js） ============================== */
+const Sound = {
+  ok_: false, on: true,
+  async init() {
+    if (!window.Tone || this.ok_) return;
+    try {
+      await Tone.start();
+      this.master = new Tone.Volume(-4).toDestination();
+      this.dVol = new Tone.Volume(-60).connect(new Tone.Filter(1100, 'lowpass').connect(this.master));
+      this.o1 = new Tone.Oscillator(110, 'sawtooth').connect(this.dVol).start();
+      this.o2 = new Tone.Oscillator(113, 'square').connect(new Tone.Volume(-10).connect(this.dVol)).start();
+      this.pVol = new Tone.Volume(-60).connect(this.master);
+      this.pFilt = new Tone.Filter(1400, 'bandpass'); this.pFilt.Q.value = 0.8;
+      this.noise = new Tone.Noise('pink').chain(this.pFilt, this.pVol); this.noise.start();
+      this.wVol = new Tone.Volume(-40).connect(this.master); this.wFilt = new Tone.Filter(380, 'lowpass');
+      this.wind = new Tone.Noise('brown').chain(this.wFilt, this.wVol); this.wind.start();
+      this.rVol = new Tone.Volume(-60).connect(this.master); this.rFilt = new Tone.Filter(3000, 'highpass');
+      this.rain = new Tone.Noise('white').chain(this.rFilt, this.rVol); this.rain.start();
+      this.clickS = new Tone.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: 0.001, decay: 0.07, sustain: 0, release: 0.05 } }).connect(new Tone.Volume(-14).connect(this.master));
+      this.poly = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sine' }, envelope: { attack: 0.005, decay: 0.3, sustain: 0.15, release: 0.8 } }).connect(new Tone.Volume(-10).connect(this.master));
+      this.warnS = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.005, decay: 0.12, sustain: 0.2, release: 0.1 } }).connect(new Tone.Volume(-20).connect(this.master));
+      this.bird = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.01, decay: 0.08, sustain: 0, release: 0.05 } }).connect(new Tone.Volume(-26).connect(this.master));
+      this.ok_ = true; this.nextBird = 3;
+    } catch (e) { console.warn('Audio init failed', e); }
+  },
+  setOn(v) { this.on = v; if (this.ok_) this.master.mute = !v; },
+  click() { if (this.ok_ && this.on) this.clickS.triggerAttackRelease('C6', 0.05); },
+  ok() { if (this.ok_ && this.on) { const n = Tone.now(); this.poly.triggerAttackRelease('E5', 0.15, n); this.poly.triggerAttackRelease('A5', 0.25, n + 0.1); } },
+  bad() { if (this.ok_ && this.on) { const n = Tone.now(); this.warnS.triggerAttackRelease('C3', 0.2, n); } },
+  warn() { if (this.ok_ && this.on) { const n = Tone.now(); this.warnS.triggerAttackRelease('A5', 0.12, n); this.warnS.triggerAttackRelease('A5', 0.12, n + 0.22); this.warnS.triggerAttackRelease('A5', 0.12, n + 0.44); } },
+  fanfare() { if (this.ok_ && this.on) { const n = Tone.now();['C5', 'E5', 'G5', 'C6'].forEach((x, i) => this.poly.triggerAttackRelease(x, 0.3, n + i * 0.12)); this.poly.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], 0.8, n + 0.55); } },
+  setRain(on) { if (this.ok_) this.rVol.volume.rampTo(on ? -26 : -70, 1.5); },
+  update(dt) {
+    if (!this.ok_) return;
+    this.acc = (this.acc || 0) + dt; if (this.acc < 0.08) return; this.acc = 0;
+    const camP = camera.position; let loud = 0, pitchM = 0;
+    const add = (pos, lvl, size) => { const d = camP.distanceTo(pos); const g = lvl * size / (1 + (d / 9) ** 2); loud += g; return g; };
+    const gm = add(drone.pos, drone.motors.reduce((a, b) => a + b, 0) / 4, 1);
+    add(sprayer.g.position, sprayFly.level, 1.4); add(deliv.g.position, delivFly.level, 0.9); add(fw.g.position, 0.7, 1.3);
+    pitchM = drone.motors.reduce((a, b) => a + b, 0) / 4;
+    const db = loud > 0.0005 ? Tone.gainToDb(Math.min(1, loud) * 0.6) : -80;
+    this.dVol.volume.rampTo(db, 0.1); this.pVol.volume.rampTo(db - 6, 0.1);
+    this.o1.frequency.rampTo(85 + pitchM * 150, 0.1); this.o2.frequency.rampTo(88 + pitchM * 155, 0.1); this.pFilt.frequency.rampTo(900 + pitchM * 1500, 0.1);
+    this.wVol.volume.rampTo(-38 + Math.min(wind.speed, 14) * 1.6, 0.3); this.wFilt.frequency.rampTo(250 + wind.speed * 45, 0.3);
+    this.nextBird -= 0.08; if (this.nextBird <= 0 && !weather.rain && this.on) { const n = Tone.now(), f = rand(2200, 3400); for (let i = 0; i < 3; i++) this.bird.triggerAttackRelease(f + rand(-300, 400), 0.06, n + i * 0.11); this.nextBird = rand(4, 11); }
+  }
+};
+
+/* ============================== 語音（Web Speech API） ============================== */
+const Speech = {
+  on: true, rate: 1, voice: null, supported: 'speechSynthesis' in window,
+  init() {
+    if (!this.supported) return;
+    const pick = () => { const vs = speechSynthesis.getVoices(); this.voice = vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_]HK/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; };
+    pick(); speechSynthesis.onvoiceschanged = pick;
+  },
+  split(text) {
+    const parts = text.replace(/\s+/g, ' ').split(/(?<=[。！？；!?\n])/); const out = [];
+    parts.forEach(p => { p = p.trim(); if (!p) return; while (p.length > 110) { let i = p.lastIndexOf('，', 110); if (i < 30) i = 110; out.push(p.slice(0, i + 1)); p = p.slice(i + 1); } if (p) out.push(p); });
+    return out;
+  },
+  speak(text, o = {}) {
+    if (!this.supported || !this.on) return; speechSynthesis.cancel();
+    const chunks = this.split(text.replace(/[✔✖⚠💡⚡★◆↑↓←→↺↻⛔📦]/g, ''));
+    chunks.forEach((c, i) => { const u = new SpeechSynthesisUtterance(c); u.lang = 'zh-TW'; if (this.voice) u.voice = this.voice; u.rate = this.rate * (o.rate || 1); u.pitch = o.pitch || 1; if (i === chunks.length - 1 && o.onend) u.onend = o.onend; speechSynthesis.speak(u); });
+  },
+  stop() { if (this.supported) speechSynthesis.cancel(); }
+};
+
+/* ============================== 相機控制 ============================== */
+let camMode = 'orbit', followStyle = 'chase', tween = null;
+const targets = {
+  main: { name: '訓練機', pos: () => drone.pos.clone().add(V(0, 0.5 + D.model.position.y, 0)), yaw: () => drone.yaw, dist: 6, h: 2.4 },
+  fw: { name: '固定翼', pos: () => fw.g.position.clone(), yaw: () => fw.g.rotation.y, dist: 14, h: 4 },
+  sprayer: { name: '植保機', pos: () => sprayer.g.position.clone().add(V(0, 0.8, 0)), yaw: () => sprayFly.yaw, dist: 9, h: 4 },
+  deliv: { name: '物流機', pos: () => deliv.g.position.clone().add(V(0, 0.5, 0)), yaw: () => delivFly.yaw, dist: 8, h: 3 },
+};
+let followTarget = targets.main;
+function setCamMode(m, style) {
+  camMode = m; if (style) followStyle = style; tween = null;
+  controls.enabled = m === 'orbit';
+  $('#camLabel').textContent = m === 'orbit' ? '自由視角' : m === 'follow' ? `追蹤：${followTarget.name}` : '第一人稱 FPV';
+  D.root.visible = true;
+}
+function flyTo(pos, target, dur = 1.6) {
+  setCamMode('orbit');
+  if (pos === HOME_VIEW.pos && camera.aspect < 1) pos = HOME_VIEW.target.clone().add(HOME_VIEW.pos.clone().sub(HOME_VIEW.target).multiplyScalar(1.7));
+  tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos.clone(), t1: target.clone(), t: 0, dur };
+}
+function updateCamera(dt) {
+  if (tween) {
+    tween.t += dt / tween.dur; const k = tween.t >= 1 ? 1 : 1 - Math.pow(1 - tween.t, 3);
+    camera.position.lerpVectors(tween.p0, tween.p1, k); controls.target.lerpVectors(tween.t0, tween.t1, k);
+    if (tween.t >= 1) tween = null;
+  }
+  if (camMode === 'orbit') { controls.update(); D.root.visible = true; return; }
+  if (camMode === 'follow') {
+    const T = followTarget, p = T.pos(), y = T.yaw(); let off;
+    if (followStyle === 'side') off = rightOf(y).multiplyScalar(T.dist * 1.1).add(fwdOf(y).multiplyScalar(-T.dist * 0.5)).add(V(0, T.h * 0.6, 0));
+    else off = fwdOf(y).multiplyScalar(-T.dist).add(V(0, T.h, 0));
+    const want = p.clone().add(off); if (want.y < 0.6) want.y = 0.6;
+    camera.position.lerp(want, damp(3, dt)); camera.lookAt(p); controls.target.copy(p); D.root.visible = true;
+  } else if (camMode === 'fpv') {
+    camera.position.copy(fpvCam.position); camera.quaternion.copy(fpvCam.quaternion); controls.target.copy(drone.pos).add(fwdOf(drone.yaw).multiplyScalar(5));
+    D.root.visible = false;
+  }
+}
+function updateFPVCam() {
+  const f = fwdOf(drone.yaw); fpvCam.position.copy(drone.pos).addScaledVector(f, 0.32); fpvCam.position.y += 0.28 + D.model.position.y;
+  fpvCam.rotation.set(-0.18, drone.yaw, 0, 'YXZ');
+}
+
+/* ============================== 介面：提示、資訊卡 ============================== */
+function toast(msg, type = '') {
+  const t = document.createElement('div'); t.className = 'toast ' + type; t.textContent = msg; $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 450); }, 3600);
+  while ($('#toasts').children.length > 4) $('#toasts').firstChild.remove();
+}
+let infoText = '';
+function showInfo(title, html, speak = false) {
+  $('#infoTitle').textContent = title; $('#infoBody').innerHTML = html; $('#info').classList.remove('hidden');
+  infoText = title + '。' + $('#infoBody').textContent; Sound.click(); if (speak) Speech.speak(infoText);
+}
+$('#infoClose').onclick = () => { $('#info').classList.add('hidden'); Speech.stop(); };
+$('#infoSpeak').onclick = () => Speech.speak(infoText);
+function focusPOI(info) {
+  if (info.cam) flyTo(info.cam[0], info.cam[1]);
+  showInfo(info.title, info.html || '', true);
+}
+
+/* 點擊與滑鼠提示 */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let downXY = null, hoverAcc = 0;
+renderer.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY, performance.now()]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downXY) return; const moved = Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]); const dtm = performance.now() - downXY[2]; downXY = null;
+  if (moved > 7 || dtm > 600) return;
+  const hit = pick(e.clientX, e.clientY); if (!hit) return;
+  const info = hit.userData.info;
+  if (info.person) { talk(info.person); return; }
+  showInfo(info.title, info.html, true);
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (isTouch || e.buttons) { $('#tip').style.display = 'none'; return; }
+  const now = performance.now(); if (now - hoverAcc < 90) return; hoverAcc = now;
+  const hit = pick(e.clientX, e.clientY); const tip = $('#tip');
+  if (hit) { const info = hit.userData.info; tip.textContent = info.person ? `💬 ${info.person.name.replace(/^\S+\s/, '')}（點擊對話）` : `ℹ️ ${info.title}`; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 12 + 'px'; tip.style.display = 'block'; renderer.domElement.style.cursor = 'pointer'; }
+  else { tip.style.display = 'none'; renderer.domElement.style.cursor = ''; }
+});
+function pick(x, y) {
+  mouse.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(clickables, false);
+  for (const h of hits) { let o = h.object; let vis = true; while (o) { if (!o.visible) { vis = false; break; } o = o.parent; } if (vis) return h.object.userData.clickRoot; }
+  return null;
+}
+
+/* ============================== 課程內容 ============================== */
+const checklistItems = ['確認天氣：風速、降雨、能見度適合飛行', '確認空域：非禁航區／限航區，必要時已申請許可', '機身外觀：機臂鎖緊、無裂痕或變形', '螺旋槳：無破損、正反槳位置正確並鎖緊', '電池：電量充足、無鼓包，已確實卡緊', '遙控器與手機／平板電量充足', '記憶卡已插入且容量足夠', '羅盤與 IMU 狀態正常（必要時校準）', 'GPS 衛星數足夠（建議 10 顆以上），返航點已更新', '返航高度設定高於周邊障礙物', '起降區淨空，周邊人員已告知並保持距離', '雲台保護扣與鏡頭蓋已移除'];
+const quiz = [
+  { q: '四軸無人機「相鄰」兩顆馬達的旋轉方向為何？', o: ['相同方向', '相反方向', '隨機決定', '全部順時針'], a: 1, e: '相鄰馬達反向、對角同向，才能抵消反扭力，讓機身不會自己旋轉。' },
+  { q: 'Mode 2（美國手）的左搖桿「上下」控制什麼？', o: ['俯仰（前後）', '橫滾（左右）', '油門（升降）', '偏航（轉向）'], a: 2, e: 'Mode 2：左搖桿上下＝油門、左右＝偏航；右搖桿上下＝俯仰、左右＝橫滾。' },
+  { q: '我國規定遙控無人機一般飛行高度不得超過離地多少？', o: ['60 公尺', '120 公尺（400 呎）', '200 公尺', '300 公尺'], a: 1, e: '一般飛行不得超過離地 400 呎，約 120 公尺。' },
+  { q: '想讓四軸機「向前飛」，哪些馬達要加速？', o: ['前方兩顆', '後方兩顆', '左側兩顆', '四顆同時'], a: 1, e: '後方馬達加速、前方減速，機頭下壓，推力產生向前的分量。' },
+  { q: '最大起飛重量多少以上的遙控無人機須註冊？', o: ['100 公克', '250 公克', '2 公斤', '15 公斤'], a: 1, e: '250 公克以上須註冊並在機身標示註冊號碼。' },
+  { q: '鋰聚合物電池長期保存時，每芯電壓宜維持在多少？', o: ['3.0 V', '3.8 V', '4.2 V', '4.35 V'], a: 1, e: '儲存電壓約 3.8 V／芯；滿電或過放長期放置都會傷害電池。' },
+  { q: 'GPS 訊號失效時，多旋翼通常會進入哪種模式？', o: ['運動模式', '姿態模式（ATTI）', '自拍模式', '夜航模式'], a: 1, e: '姿態模式只維持水平，不會自動定點，會隨風漂移，需要手動修正。' },
+  { q: '風向袋被吹得又平又直，代表什麼？', o: ['完全無風', '風很強', '正在下雨', 'GPS 失效'], a: 1, e: '風向袋越平直表示風越強，新手應避免在此時飛行。' },
+  { q: '為避免失聯返航時撞上障礙物，起飛前應設定什麼？', o: ['相機解析度', '返航高度', '圖傳頻道', '螺旋槳顏色'], a: 1, e: '返航高度要高於周邊最高障礙物（建築、樹木、電塔）。' },
+  { q: '下列何者「不是」飛行前檢查項目？', o: ['螺旋槳是否破損', '電池是否鼓包', '社群貼文按讚數', 'GPS 衛星數量'], a: 2, e: '按讚數與飛行安全無關，其餘都是重要的檢查項目。' },
+];
+const btnA = (label, fn, cls = '') => ({ label, fn, cls });
+const LESSONS = [
+  { icon: '🏫', title: '歡迎與場景導覽', cam: [HOME_VIEW.pos, HOME_VIEW.target], ctrl: 'auto',
+    board: ['認識訓練場的設施', '點擊人物可以對話', '點擊設備可看解說', '12 個單元 → 飛行練習 → 測驗'],
+    actions: [btnA('🎬 自動場景導覽', () => startTour(), 'warm'), btnA('⏹ 停止導覽', () => stopTour())],
+    html: `<p>歡迎來到「<b>無人機飛行學院</b>」！這是一座以 3D 建構的虛擬訓練場。你可以拖曳旋轉、滾輪縮放（手機單指旋轉、雙指縮放），點擊場景中的人物、建築與設備，都會出現文字與語音解說。</p>
+<h4>場景配置</h4><ul>
+<li><b>中央起降坪</b>：「H」標記是訓練機的起飛點與返航點。</li>
+<li><b>飛行訓練場</b>：四道彩色障礙門環繞起降坪，訓練機正在自動巡航示範。</li>
+<li><b>地面控制站</b>：三台螢幕顯示飛行遙測、雷達地圖與即時影像。</li>
+<li><b>教學大樓</b>：屋頂有旋轉雷達，正面有安全守則跑馬燈。</li>
+<li><b>機庫與充電站</b>：無人機的保養維修與鋰電池充電。</li>
+<li><b>氣象站與風向袋</b>：飛行前判斷風速與天氣。</li>
+<li><b>植保農田與物流投遞點</b>：展示無人機的產業應用。</li></ul>
+<h4>學習路線</h4><p>建議依序完成左側單元，最後進行「飛行練習」與「隨堂測驗」。按下「自動場景導覽」，鏡頭會帶你繞場一圈。</p>
+<p class="tip">💡 左上角的訓練機儀表板會即時顯示高度、速度、電量，以及四顆馬達的轉速與搖桿位置。</p>` },
+  { icon: '🛸', title: '無人機的種類', cam: [V(40, 46, 96), V(0, 18, 0)], ctrl: 'auto',
+    board: ['UAV / UAS / 遙控無人機', '多旋翼：垂直起降、可懸停', '固定翼：快、航程長、不能懸停', 'VTOL：兩者優點結合', '依用途：航拍、植保、物流、巡檢'],
+    actions: [btnA('🎯 追蹤多旋翼', () => follow('main')), btnA('✈️ 追蹤固定翼', () => follow('fw')), btnA('🌾 追蹤植保機', () => follow('sprayer')), btnA('📦 追蹤物流機', () => follow('deliv')), btnA('🏠 回到全景', () => goHome(), 'ghost')],
+    html: `<p><b>無人機</b>（UAV, Unmanned Aerial Vehicle）是指機上沒有駕駛員、靠遙控或自主程式飛行的航空器；連同遙控器、地面站與通訊鏈路，合稱<b>無人機系統（UAS）</b>。我國民用航空法稱為「<b>遙控無人機</b>」。</p>
+<h4>依構型分類</h4><ul>
+<li><b>多旋翼</b>（四軸、六軸、八軸）：可垂直起降、定點懸停，操作容易，適合航拍、巡檢、植保；缺點是續航較短，一般約 20～40 分鐘。場中央的白橘色訓練機就是四旋翼。</li>
+<li><b>固定翼</b>：靠機翼產生升力，像小飛機一樣起飛，速度快、航程長，適合大面積測繪；但需要跑道、手拋或彈射，而且無法懸停。天空中盤旋的灰色飛機就是固定翼。</li>
+<li><b>垂直起降固定翼（VTOL）</b>：結合多旋翼的垂直起降與固定翼的長航程，常用於長距離巡檢與物流。</li>
+<li><b>單旋翼（無人直升機）</b>：一個主旋翼加尾旋翼，載重大、效率高，但機構複雜、維護成本高。</li></ul>
+<h4>依用途分類</h4><ul>
+<li>消費級航拍機、FPV 第一人稱競速／穿越機。</li>
+<li>工業級：測繪、電力與橋梁巡檢、消防搜救。</li>
+<li>農業植保機：噴灑農藥、播種、施肥（右側農田的綠色六軸機）。</li>
+<li>物流機：運送包裹與醫療物資（從機庫前起飛的黃色無人機）。</li></ul>
+<p class="tip">💡 按上方按鈕，鏡頭會追蹤不同類型的無人機，比較它們的飛行方式。</p>` },
+  { icon: '🔧', title: '構造與元件', cam: [V(2.9, 2.6, 3.6), V(0, 1.45, 0)], ctrl: 'idle', enter: () => { drone.explodeTarget = 1; },
+    board: ['機架＋機臂（碳纖維）', '無刷馬達＋電調 ESC', '正槳 CW／反槳 CCW', '飛控：IMU、氣壓計、PID', 'GPS／羅盤、電池、雲台'],
+    actions: [btnA('💥 拆解／組裝', () => { drone.explodeTarget = drone.explodeTarget ? 0 : 1; Sound.click(); }, 'warm'), btnA('🔍 近看訓練機', () => flyTo(V(2.9, 2.6, 3.6), V(0, 1.45, 0)))],
+    html: `<p>多旋翼無人機由「<b>機體結構、動力系統、飛控與感測、通訊、酬載</b>」五大部分組成。按「拆解／組裝」可看到<b>爆炸圖</b>，點選白色標籤可查看每個元件的詳細說明。</p>
+<ul>
+<li><b>機架與機臂</b>：多用碳纖維，兼顧輕量與強度；X 型布局最常見。</li>
+<li><b>無刷馬達</b>：以 KV 值表示每伏特每分鐘的轉速；KV 低扭力大適合大槳，KV 高轉速快適合小槳。</li>
+<li><b>電子調速器（ESC）</b>：把飛控的指令轉換成三相電流，精準控制馬達轉速。</li>
+<li><b>螺旋槳</b>：分正槳（CW 順時針）與反槳（CCW 逆時針），「22×7.5」代表直徑 22 吋、螺距 7.5 吋。</li>
+<li><b>飛行控制器</b>：無人機的大腦，內含 IMU（陀螺儀＋加速度計）與氣壓計，每秒數百到數千次計算姿態並修正。</li>
+<li><b>GPS／羅盤</b>：提供位置與航向，是定點懸停與自動返航的關鍵，通常架高以遠離電磁干擾。</li>
+<li><b>智慧鋰電池</b>：提供動力，並回報電量、溫度與循環次數。</li>
+<li><b>接收機與圖傳天線</b>：接收遙控指令，並回傳影像與遙測資料。</li>
+<li><b>三軸雲台相機</b>：以馬達抵銷機身晃動，讓畫面穩定。</li>
+<li><b>視覺／避障感測器</b>：雙目相機、ToF 測距，可在室內定位與偵測障礙物。</li>
+<li><b>腳架</b>：起降時支撐機身並保護相機。</li></ul>` },
+  { icon: '🌀', title: '飛行原理', cam: [V(6, 6, 8), V(0, 4, 0)], ctrl: 'demo', enter: () => { startDemo([], ''); showForces(true); },
+    board: ['四力：升力 重力 推力 阻力', '升力＝牛頓第三定律＋白努利', '對角同向、相鄰反向 → 抵消反扭力', '油門／偏航／俯仰／橫滾', '飛控 PID 閉迴路控制'],
+    actions: [btnA('⬆️ 油門升降', () => startDemo([{ inp: { thr: .6 }, t: 1.8, msg: '油門推高：四顆馬達同時加速 → 上升' }, { inp: {}, t: 1.2, msg: '回中：懸停' }, { inp: { thr: -.6 }, t: 1.8, msg: '油門拉低：四顆馬達同時減速 → 下降' }, { inp: {}, t: 1 }], '示範：油門（Throttle）')),
+      btnA('🔄 偏航轉向', () => startDemo([{ inp: { yaw: .8 }, t: 2.2, msg: '右偏航：逆時針槳（右前、左後）加速 → 機頭右轉' }, { inp: {}, t: 1 }, { inp: { yaw: -.8 }, t: 2.2, msg: '左偏航：順時針槳（左前、右後）加速 → 機頭左轉' }, { inp: {}, t: 1 }], '示範：偏航（Yaw）')),
+      btnA('↕️ 俯仰前後', () => startDemo([{ inp: { pitch: .6 }, t: 1.6, msg: '向前：後方兩顆馬達加速 → 機頭下壓前進' }, { inp: {}, t: 1.4, msg: '回中：煞停懸停' }, { inp: { pitch: -.6 }, t: 1.6, msg: '向後：前方兩顆馬達加速 → 機頭上仰後退' }, { inp: {}, t: 1.4 }], '示範：俯仰（Pitch）')),
+      btnA('↔️ 橫滾左右', () => startDemo([{ inp: { roll: .6 }, t: 1.6, msg: '向右：左側兩顆馬達加速 → 機身右傾右移' }, { inp: {}, t: 1.4, msg: '回中：煞停懸停' }, { inp: { roll: -.6 }, t: 1.6, msg: '向左：右側兩顆馬達加速 → 機身左傾左移' }, { inp: {}, t: 1.4 }], '示範：橫滾（Roll）')),
+      btnA('🧭 顯示／隱藏力向量', () => showForces(!forceVis.g.visible), 'warm')],
+    html: `<h4>四個力</h4><p>飛行時無人機受到<b>升力</b>（向上）、<b>重力</b>（向下）、<b>推力</b>（前進方向）與<b>阻力</b>（與運動方向相反）。升力等於重力時就能懸停；升力大於重力則上升。</p>
+<h4>螺旋槳如何產生升力？</h4><p>槳葉的剖面是翼型，旋轉時把空氣往下推，依<b>牛頓第三運動定律</b>，空氣反推槳葉向上；同時槳葉上方氣流較快、壓力較低（<b>白努利原理</b>），兩者共同形成升力。</p>
+<h4>反扭力與正反槳</h4><p>馬達帶動螺旋槳旋轉時，機身會受到反方向的扭力。四軸機讓<b>對角線兩顆馬達同向、相鄰馬達反向</b>，扭力互相抵消，機身才不會自轉。</p>
+<h4>四種基本動作</h4><ul>
+<li><b>油門（Throttle）</b>：四顆馬達同時加速 → 上升；同時減速 → 下降。</li>
+<li><b>偏航（Yaw）</b>：逆時針槳的馬達加速、順時針槳的馬達減速，反扭力不平衡，機頭向右轉；反之向左轉。總升力不變，所以高度維持。</li>
+<li><b>俯仰（Pitch）</b>：後方馬達加速、前方減速 → 機頭下壓，升力產生向前分量而前進；反之後退。</li>
+<li><b>橫滾（Roll）</b>：左側馬達加速、右側減速 → 機身向右傾斜、向右平移；反之向左。</li></ul>
+<p>飛控以 <b>PID 控制</b>不斷比較「目標姿態」與「感測到的姿態」，即時調整四顆馬達的轉速。請對照左上角儀表板的「馬達轉速」圓環，以及訓練機上的綠色推力箭頭，觀察每個動作時哪幾顆馬達變快。</p>` },
+  { icon: '🎮', title: '遙控器與搖桿模式', cam: [V(-7.4, 2.4, 23.6), V(-9, 1.4, 27.5)], ctrl: 'auto',
+    board: ['Mode 2：左＝油門／偏航', 'Mode 2：右＝俯仰／橫滾', 'Mode 1：左＝俯仰／偏航，右＝油門／橫滾', '打桿要小、慢、柔', '對頭飛：左右前後相反'],
+    actions: [btnA('🔁 切換 Mode 1／Mode 2', () => toggleStickMode(), 'warm'), btnA('🕹️ 前往飛行練習', () => goLesson(11))],
+    html: `<p>遙控器上的兩支搖桿控制四種動作。依照搖桿配置不同，常見有兩種「手」：</p>
+<h4>Mode 2（美國手，最常見）</h4>
+<div class="sticks"><div class="stick"><b>左搖桿</b><div class="wrap"><div class="pad"><i class="u">上升</i><i class="d">下降</i><i class="l">左轉</i><i class="r">右轉</i></div></div>油門＋偏航</div><div class="stick"><b>右搖桿</b><div class="wrap"><div class="pad"><i class="u">前進</i><i class="d">後退</i><i class="l">左移</i><i class="r">右移</i></div></div>俯仰＋橫滾</div></div>
+<h4>Mode 1（日本手）</h4><p>左搖桿：上下＝<b>俯仰</b>（前進後退）、左右＝<b>偏航</b>；右搖桿：上下＝<b>油門</b>、左右＝<b>橫滾</b>。部分訓練單位與航模玩家使用。</p>
+<h4>其他常見按鍵</h4><ul>
+<li><b>飛行模式切換</b>：定位（GPS）／姿態（ATTI）／運動（Sport）。</li>
+<li><b>一鍵返航（RTH）</b>、一鍵起降、暫停（急停懸停）。</li>
+<li><b>雲台撥輪</b>：調整相機俯仰角；拍照、錄影鍵。</li></ul>
+<h4>練習要訣</h4><ul>
+<li>打桿要「<b>小、慢、柔</b>」，先學會穩定懸停。</li>
+<li>「<b>對尾</b>」飛行（機尾朝向自己）時，方向與搖桿一致；「<b>對頭</b>」飛行時左右、前後相反，是新手最容易出錯的情況。</li>
+<li>先在 GPS 模式熟悉，再練習姿態模式，學會手動修正漂移。</li>
+<li>握法有「拇指操作」與「捏桿（拇指＋食指）」兩種，捏桿較精細。</li></ul>
+<p class="tip">💡 左上角儀表板的兩個方框，會即時顯示目前左右搖桿的位置。</p>` },
+  { icon: '✅', title: '飛行前檢查', cam: [V(3.2, 2.4, 4.2), V(0, 0.4, 0)], ctrl: 'idle',
+    board: ['天氣、空域', '機身、螺旋槳、電池', '遙控器、記憶卡', '羅盤、IMU、GPS、返航點', '返航高度、人員淨空'],
+    html: `<p>飛行事故大多源自「<b>起飛前沒注意到的小問題</b>」。專業飛手都會依照<b>檢查表（Checklist）</b>逐項確認。請逐項勾選，全部完成後才能起飛！</p>
+<div class="prog"><div id="ckProg"></div></div><div id="ckList"></div>
+<h4>飛行後</h4><ul><li>先關閉無人機電源，再關遙控器（避免失控）。</li><li>檢查機身與螺旋槳，讓電池降溫後再充電。</li><li>填寫<b>飛行日誌</b>：日期、地點、飛行時間、電池編號、異常狀況。</li></ul>`,
+    mount: el => {
+      const list = el.querySelector('#ckList'), prog = el.querySelector('#ckProg'); let done = 0;
+      checklistItems.forEach((t, i) => {
+        const lab = document.createElement('label'); lab.className = 'chk'; lab.innerHTML = `<input type="checkbox"><span>${i + 1}. ${t}</span>`; list.appendChild(lab);
+        lab.querySelector('input').addEventListener('change', e => {
+          lab.classList.toggle('on', e.target.checked); done += e.target.checked ? 1 : -1; prog.style.width = done / checklistItems.length * 100 + '%'; Sound.click();
+          if (e.target.checked) Speech.speak(t);
+          if (done === checklistItems.length) { Sound.fanfare(); toast('✔ 檢查完成，可以起飛！', 'ok'); Speech.speak('全部檢查完成，可以起飛！'); setTimeout(() => { if (curLesson === 5) { setCtrl('auto'); auto.t = 4; } }, 1500); }
+        });
+      });
+    } },
+  { icon: '⚖️', title: '法規與空域', cam: [V(210, 120, 250), V(-20, 50, -20)], ctrl: 'auto', enter: () => showReg(true),
+    board: ['250 g 以上須註冊', '2 kg 以上須普通操作證', '高度 ≤ 離地 120 m（400 呎）', '日間、目視範圍內', '不得於人群上空、不得投擲'],
+    actions: [btnA('📐 顯示／隱藏空域示意', () => showReg(!regVis.g.visible), 'warm'), btnA('🏠 回到全景', () => goHome(), 'ghost')],
+    html: `<p>我國自 2020 年 3 月 31 日起施行《民用航空法》遙控無人機專章。以下為重點整理，<b>實際規定請以交通部民用航空局最新公告為準</b>。</p>
+<h4>註冊與操作證</h4><ul>
+<li>最大起飛重量 <b>250 公克以上</b>的遙控無人機須向民航局<b>註冊</b>，並在機身明顯處標示註冊號碼；政府機關、學校、法人所有者則不論重量皆須註冊。</li>
+<li>操作 <b>2 公斤以上</b>的無人機，須取得<b>普通操作證</b>；15 公斤以上，或從事夜間、目視範圍外、投擲、噴灑等特定活動，須取得<b>專業操作證</b>並經許可。</li>
+<li>操作證須通過學科與術科測驗，並有年齡等資格條件。</li></ul>
+<h4>飛行規則</h4><ul>
+<li>飛行高度不得超過<b>離地 400 呎（約 120 公尺）</b>。</li>
+<li>限<b>日間</b>、<b>目視範圍內</b>飛行。</li>
+<li>不得在<b>人群聚集</b>或活動場所上空飛行。</li>
+<li>不得<b>投擲或噴灑</b>物件、不得載運危險物品（經許可者除外）。</li>
+<li>同一時間只能操作一架無人機；不得在酒精或藥物影響下操作。</li></ul>
+<h4>空域</h4><ul>
+<li>機場周邊、軍事設施、重要設施等屬<b>禁航區或限航區</b>，未經許可不得飛行。</li>
+<li>各縣市政府另公告可飛或禁飛區域；國家公園、風景區也可能另有規定。</li>
+<li>飛行前可到民航局的「遙控無人機管理資訊系統」查詢空域並提出申請。</li></ul>
+<p class="warn">⚠️ 違規飛行可能被處以高額罰鍰；造成他人傷害或財物損失，還須負民事、刑事責任。建議投保第三人責任險。</p>
+<p class="tip">💡 場景中的藍色平面標示 120 公尺高度上限，紅色圓柱示意機場禁航區，綠色圓柱是訓練場的電子圍籬。</p>` },
+  { icon: '🌬️', title: '氣象與環境', cam: [V(-28.6, 4, 37.6), V(-32.4, 2.2, 30.4)], ctrl: 'auto',
+    board: ['新手：風速 5 m/s 以下', '高空風比地面大', '雨天、霧天不飛', '低溫電池效能下降', 'Kp ≥ 5 地磁擾動 GPS 不穩'],
+    actions: [btnA('🍃 微風 2 m/s', () => setWind(2)), btnA('💨 和風 6 m/s', () => setWind(6)), btnA('🌪️ 強風 12 m/s', () => setWind(12), 'red'), btnA('🌧️ 下雨 開／關', () => { setRain(!weather.rain); toast(weather.rain ? '開始下雨：能見度降低，非防水機種請勿飛行' : '雨停了'); }, 'warm'), btnA('🎐 看風向袋', () => flyTo(POIS.sock.cam[0], POIS.sock.cam[1])), btnA('📊 看氣象看板', () => flyTo(V(-28.6, 4, 37.6), V(-32.4, 2.2, 30.4)))],
+    html: `<h4>風</h4><ul>
+<li>風是影響飛行最大的因素。新手建議在<b>風速 5 m/s 以下</b>練習；多數消費級機的抗風能力約 10 m/s（約蒲福風級 5 級）。</li>
+<li><b>高度越高風越大</b>，地面無風不代表 50 公尺高空也無風。</li>
+<li>逆風返航會大量耗電，起飛前先觀察風向，並保留足夠電量。</li>
+<li><b>風向袋</b>：袋口朝向風吹來的方向，袋子被吹得越平直，風就越強。</li></ul>
+<h4>雨、溫度與能見度</h4><ul>
+<li>非防水機種不可在雨中飛行，水氣可能造成電路短路。</li>
+<li>低溫會降低鋰電池效能，冬天應先為電池保溫；高溫則要避免馬達與電池過熱。</li>
+<li>霧、霾或逆光都會降低能見度，影響目視飛行。</li></ul>
+<h4>電磁與地磁干擾</h4><ul>
+<li>高壓電塔、基地台、大型鋼構建物附近，可能干擾羅盤與遙控訊號。</li>
+<li>太陽活動造成地磁擾動（<b>Kp 指數 ≥ 5</b>）時，GPS 定位可能不穩定。</li></ul>
+<p class="tip">💡 切換上方的風力與降雨，觀察風向袋、旗幟、風速計與氣象看板的變化；訓練機的姿態晃動也會增加，風聲也會變大。</p>` },
+  { icon: '🔋', title: '電池管理', cam: [V(45.6, 2.6, -22.2), V(47, 1.6, -26.6)], ctrl: 'auto',
+    board: ['每芯：標稱 3.7 V、滿電 4.2 V', '6S＝6 芯串聯 22.2 V', 'C 數 × 容量＝最大電流', '儲存電壓 3.8 V／芯', '鼓包立即停用、充電要看管'],
+    actions: [btnA('⚡ 看充電站', () => flyTo(V(45.6, 2.6, -22.2), V(47, 1.6, -26.6))), btnA('🪫 模擬低電量警告', () => simLowBattery(), 'red')],
+    html: `<p>多數無人機使用<b>鋰聚合物電池（LiPo）</b>：能量密度高、可大電流放電，但也需要小心使用。</p>
+<h4>看懂電池規格</h4><ul>
+<li><b>電壓</b>：每一芯標稱 3.7 V（高壓版 LiHV 為 3.85 V），充飽 4.2 V（LiHV 4.35 V）。「6S」代表 6 芯串聯，標稱 22.2 V、充飽 25.2 V。</li>
+<li><b>容量</b>：mAh 表示可提供的電量；容量越大飛得越久，但也越重。</li>
+<li><b>放電倍率（C 數）</b>：最大放電電流＝容量 × C 數，例如 5000 mAh、20C 可持續輸出 100 A。</li>
+<li><b>能量</b>：瓦時（Wh）＝電壓 × 安時，例如 22.2 V × 12 Ah ≈ 266 Wh。</li></ul>
+<h4>使用與保存</h4><ul>
+<li>飛行中剩餘電量低於 <b>20～30%</b> 就應返航，避免單芯電壓低於約 3.5 V 造成過放損傷。</li>
+<li>使用<b>平衡充電器</b>；充電時要有人在場，放在防火袋或不可燃的表面上。</li>
+<li>剛飛完的電池溫度高，應冷卻後再充電。</li>
+<li>長期不用時，充放到<b>儲存電壓（每芯約 3.8 V）</b>，放在陰涼乾燥處。</li>
+<li>出現<b>鼓包、破損、漏液</b>時應立即停用並依規定回收，不可丟入一般垃圾。</li>
+<li>搭機時，鋰電池須隨身攜帶並符合瓦時規定，不可託運。</li></ul>
+<p class="tip">💡 充電站螢幕顯示每顆電池的電量與六芯電壓；電池上的 LED 黃燈閃爍表示充電中、綠燈表示已充滿。</p>` },
+  { icon: '🚨', title: '緊急應變與失控保護', cam: [V(14, 12, 28), V(0, 5, 0)], ctrl: 'auto',
+    board: ['失聯 → 自動返航（先爬升）', '低電量 → 返航／原地降落', 'GPS 失效 → 姿態模式漂移', '先拉高、遠離人群', '非必要不要空中停槳'],
+    actions: [btnA('📡 模擬訊號中斷（失聯返航）', () => simLostLink(), 'red'), btnA('🛰️ 模擬 GPS 失效', () => simGPSLoss(), 'red'), btnA('🪫 模擬低電量', () => simLowBattery(), 'red'), btnA('🎥 追蹤訓練機', () => follow('main'))],
+    html: `<h4>失控保護（Failsafe）</h4><ul>
+<li><b>失聯返航</b>：遙控訊號中斷一段時間後，無人機自動<b>爬升到返航高度</b>，飛回返航點並降落。因此起飛前要把返航高度設定得高於周邊障礙物。</li>
+<li><b>低電量返航／降落</b>：系統會依距離估算所需電量並提醒或自動返航；嚴重低電量時會原地降落。</li>
+<li><b>GPS 失效</b>：無人機會進入<b>姿態模式（ATTI）</b>，不再自動定點，會隨風漂移，飛手必須手動修正。</li></ul>
+<h4>處置原則</h4><ol>
+<li>保持冷靜，先確認無人機的位置與機頭方向。</li>
+<li>遇到障礙物時先<b>拉高</b>，遠離人群與建築。</li>
+<li>姿態模式下，以小幅度反向打桿抵銷漂移，盡快降落到空曠處。</li>
+<li>訊號不穩時，調整天線方向、靠近無人機，或直接觸發返航。</li>
+<li>非不得已不要空中停槳，停槳後無人機會直接墜落。</li>
+<li>事故發生後，記錄時間地點、保留飛行紀錄，並依規定通報。</li></ol>
+<p class="tip">💡 按上方按鈕模擬緊急狀況，觀察訓練機的自動處置流程與儀表板的狀態變化。</p>` },
+  { icon: '🌾', title: '應用領域', cam: [V(72, 24, 66), V(46, 3, 28)], ctrl: 'auto',
+    board: ['空拍影視、測繪建模', '農業植保、多光譜監測', '電力橋梁巡檢、熱成像', '物流、救災搜救', '燈光秀、環境監測'],
+    actions: [btnA('🌾 植保作業', () => follow('sprayer')), btnA('📦 物流運送', () => follow('deliv')), btnA('🗺️ 測繪（固定翼）', () => follow('fw')), btnA('🧑‍🌾 看農田', () => flyTo(V(72, 24, 66), V(46, 3, 28)))],
+    html: `<ul>
+<li><b>空拍與影視</b>：電影、婚禮、觀光宣傳、新聞報導。</li>
+<li><b>測繪與建模</b>：拍攝大量重疊照片，產生正射影像、數值地形與 3D 模型，用於工程與都市規劃。</li>
+<li><b>農業植保</b>：精準噴灑農藥、施肥、播種，效率高且減少農民接觸農藥；搭配多光譜相機還能判斷作物健康。</li>
+<li><b>巡檢</b>：電力線路、橋梁、風力發電機、太陽能板，搭配熱像儀找出異常熱點。</li>
+<li><b>物流</b>：偏鄉、離島與山區運送醫療物資與包裹。</li>
+<li><b>救災與搜救</b>：熱成像搜尋失蹤者、評估災情、空投救生物資（須許可）。</li>
+<li><b>環境監測</b>：空氣品質、海岸線變化、生態與野生動物調查。</li>
+<li><b>無人機燈光秀</b>：上百架無人機以程式編隊，在夜空排列圖案（屬特許活動）。</li></ul>
+<h4>未來發展</h4><p>人工智慧影像辨識、5G 遠端操控、自動機巢（Drone in a Box）與<b>超視距（BVLOS）</b>飛行，將讓無人機在城市空中交通與智慧城市中扮演更重要的角色。</p>
+<p class="tip">💡 點擊農田旁的陳伯、投遞點的林小姐，聽聽他們怎麼說。</p>` },
+  { icon: '🕹️', title: '飛行練習', cam: null, ctrl: 'manual', enter: () => enterPractice(),
+    board: ['T 起飛、G 降落、H 返航', 'W/S 油門、A/D 偏航', '↑↓ 俯仰、←→ 橫滾', '依序穿越 1→2→3→4 號門', '高度上限 120 m'],
+    actions: [btnA('🛫 起飛', () => manualTakeoff(), 'warm'), btnA('🛬 降落', () => manualLand()), btnA('🏠 一鍵返航', () => startRTH('一鍵返航啟動', 'manual')), btnA('🏁 開始穿門任務', () => startMission(), 'warm'),
+      btnA('🛰️ GPS／姿態模式', () => toggleFlightMode()), btnA('🔁 Mode 1／2', () => toggleStickMode()), btnA('🎥 追蹤視角', () => { followTarget = targets.main; setCamMode('follow', 'chase'); }), btnA('👁️ 第一人稱', () => setCamMode('fpv')), btnA('🔋 更換電池', () => { if (!drone.onGround) { toast('請先降落再更換電池', 'warn'); return; } drone.battery = 100; drone.warned25 = false; toast('已更換滿電電池', 'ok'); }), btnA('↩️ 重置', () => { setDroneHome('manual'); mission.active = false; toast('訓練機已重置到起降坪'); })],
+    html: `<p>現在換你操控訓練機！目標：依序穿越 <b style="color:#ef4444">1</b> → <b style="color:#f59e0b">2</b> → <b style="color:#22c55e">3</b> → <b style="color:#3b82f6">4</b> 號障礙門，挑戰最短時間。</p>
+<h4>鍵盤操作（Mode 2）</h4><table class="keys">
+<tr><td><kbd>W</kbd> <kbd>S</kbd></td><td>油門：上升／下降（左搖桿上下）</td></tr>
+<tr><td><kbd>A</kbd> <kbd>D</kbd></td><td>偏航：機頭左轉／右轉（左搖桿左右）</td></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>俯仰：前進／後退（右搖桿上下）</td></tr>
+<tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>橫滾：左移／右移（右搖桿左右）</td></tr>
+<tr><td><kbd>T</kbd> <kbd>G</kbd> <kbd>H</kbd></td><td>起飛／降落／一鍵返航</td></tr>
+<tr><td><kbd>C</kbd></td><td>切換視角（自由→追蹤→第一人稱）</td></tr></table>
+<p>切換到 Mode 1 時，W/S 變成俯仰、↑/↓ 變成油門（跟真的遙控器一樣）。</p>
+<h4>手機／平板</h4><p>畫面下方的兩個<b>虛擬搖桿</b>就是遙控器的左右搖桿，放開會自動回中。</p>
+<h4>小提醒</h4><ul>
+<li>先按「起飛」自動爬升到 2.5 公尺，再慢慢打桿。</li>
+<li><b>GPS 模式</b>放開搖桿會自動煞停懸停；切到<b>姿態模式</b>後會受風漂移，要自己修正。</li>
+<li>高度上限 120 公尺、距離超過 150 公尺會觸發電子圍籬。</li>
+<li>電量低於 25% 會警告，低於 12% 會強制降落。</li></ul>` },
+  { icon: '📝', title: '隨堂測驗', cam: [HOME_VIEW.pos, HOME_VIEW.target], ctrl: 'auto',
+    board: ['共 10 題選擇題', '答對有提示音', '每題都有解析', '8 題以上：合格飛手！'],
+    html: `<div id="quizBox"></div>`, mount: el => runQuiz(el.querySelector('#quizBox')) },
+];
+
+/* 課程控制 */
+let curLesson = -1, autoRead = true;
+const visited = new Set();
+function buildNav() {
+  const ol = $('#lessonList'); ol.innerHTML = '';
+  LESSONS.forEach((L, i) => { const li = document.createElement('li'); li.innerHTML = `<span class="n">${i}</span><span class="ic">${L.icon}</span><span>${L.title}</span><span class="ck">✔</span>`; li.onclick = () => { goLesson(i); if (isSmall()) $('#nav').classList.remove('open'); }; ol.appendChild(li); });
+}
+function goLesson(i) {
+  const prev = curLesson; curLesson = i; const L = LESSONS[i];
+  Speech.stop(); stopTour(true);
+  // 重置上一單元的狀態
+  drone.explodeTarget = 0; showForces(false); showReg(false); mission.active = false;
+  document.body.classList.toggle('practice', i === 11);
+  if (prev === 11 || drone.ctrl === 'demo' || drone.ctrl === 'rth') drone.mode = 'GPS';
+  // 無人機控制
+  if (L.ctrl === 'idle') setDroneHome('idle');
+  else if (L.ctrl === 'auto' && drone.ctrl !== 'auto') setCtrl('auto');
+  if (L.enter) L.enter();
+  if (L.cam) flyTo(L.cam[0], L.cam[1]);
+  // 面板
+  const body = $('#panelBody');
+  body.innerHTML = `<div class="lh"><span class="licon">${L.icon}</span><div><small>單元 ${i} / ${LESSONS.length - 1}</small><h2>${L.title}</h2></div></div>
+    <div class="lctl"><button class="btn" id="lRead">▶ 朗讀本單元</button><button class="btn ghost" id="lStop">⏹ 停止</button>
+    <select class="btn ghost" id="lRate" title="語速"><option value="0.8">語速 慢</option><option value="1" selected>語速 中</option><option value="1.25">語速 快</option></select></div>
+    ${L.actions ? `<div class="lact"><h5>🎛 互動操作</h5><div class="row" id="lActs"></div></div>` : ''}
+    <div class="lcontent" id="lContent">${L.html}</div>
+    <div class="lnav"><button class="btn ghost" id="lPrev" ${i === 0 ? 'disabled' : ''}>◀ 上一單元</button><button class="btn warm" id="lNext" ${i === LESSONS.length - 1 ? 'disabled' : ''}>下一單元 ▶</button></div>`;
+  body.scrollTop = 0;
+  $('#lRate').value = String(Speech.rate);
+  $('#lRate').onchange = e => { Speech.rate = parseFloat(e.target.value); };
+  $('#lRead').onclick = () => readLesson();
+  $('#lStop').onclick = () => Speech.stop();
+  $('#lPrev').onclick = () => goLesson(Math.max(0, i - 1));
+  $('#lNext').onclick = () => goLesson(Math.min(LESSONS.length - 1, i + 1));
+  if (L.actions) { const row = $('#lActs'); L.actions.forEach(a => { const b = document.createElement('button'); b.className = 'btn ' + a.cls; b.textContent = a.label; b.onclick = () => { Sound.click(); a.fn(); }; row.appendChild(b); }); }
+  if (L.mount) L.mount(body);
+  drawWhiteboard(L);
+  visited.add(i);
+  [...$('#lessonList').children].forEach((li, k) => { li.classList.toggle('active', k === i); li.classList.toggle('done', visited.has(k)); });
+  if (isSmall()) { $('#panel').classList.toggle('min', i === 11); document.body.classList.toggle('pmin', i === 11); }
+  if (autoRead && i !== 12 && i !== 5) readLesson();
+  else if (autoRead && i === 5) Speech.speak('飛行前檢查。' + $('#lContent').querySelector('p').textContent);
+}
+function readLesson() { const L = LESSONS[curLesson]; const el = $('#lContent').cloneNode(true); el.querySelectorAll('#ckList,.sticks,.prog').forEach(n => n.remove()); Speech.speak(L.title + '。' + el.textContent); }
+function goHome() { stopTour(true); setCamMode('orbit'); flyTo(HOME_VIEW.pos, HOME_VIEW.target); }
+function follow(key) { followTarget = targets[key]; setCamMode('follow', 'chase'); toast(`鏡頭追蹤：${followTarget.name}`); }
+function setWind(v) { wind.base = v; toast(`風速設定為 ${v} m/s（蒲福 ${beaufort(v)} 級）`, v > 10 ? 'bad' : v > 5 ? 'warn' : 'ok'); if (v > 10) Speech.speak('強風警告，風速超過每秒十公尺，不建議飛行。'); }
+function toggleStickMode() { stickMode = stickMode === 2 ? 1 : 2; $('#joyLLabel').textContent = stickMode === 2 ? '左搖桿：油門／偏航' : '左搖桿：俯仰／偏航'; $('#joyRLabel').textContent = stickMode === 2 ? '右搖桿：俯仰／橫滾' : '右搖桿：油門／橫滾'; toast(`已切換為 Mode ${stickMode}（${stickMode === 2 ? '美國手' : '日本手'}）`); }
+function toggleFlightMode() { drone.mode = drone.mode === 'GPS' ? 'ATTI' : 'GPS'; toast(drone.mode === 'GPS' ? '🛰️ GPS 定位模式：放開搖桿自動懸停' : '⚠ 姿態模式（ATTI）：會隨風漂移，請手動修正', drone.mode === 'GPS' ? 'ok' : 'warn'); }
+function enterPractice() {
+  setDroneHome('manual'); drone.battery = 100; drone.warned25 = false; drone.flightTime = 0; drone.mode = 'GPS';
+  followTarget = targets.main; setCamMode('follow', 'chase'); camera.position.set(0, 3, 8);
+  toast(isTouch ? '使用下方虛擬搖桿操控，先按「起飛」' : '按 T 起飛，W/S/A/D 與方向鍵操控');
+}
+function startMission() { if (drone.ctrl !== 'manual') return; mission.active = true; mission.next = 0; mission.t0 = elapsed; toast('🏁 任務開始！依序穿越 1 → 4 號門', 'ok'); Sound.ok(); if (drone.onGround) manualTakeoff(); }
+function ensureAirborne(p) { if (drone.onGround || !drone.armed) { hoverAt(p, Math.atan2(p.x, p.z)); } }
+function simLostLink() { if (drone.ctrl === 'idle') setCtrl('auto'); ensureAirborne(V(28, 14, -28)); followTarget = targets.main; setCamMode('follow', 'chase'); drone.sats = 18; startRTH('📡 遙控訊號中斷！啟動失聯返航（Failsafe RTH）'); Speech.speak('遙控訊號中斷，無人機啟動失聯返航：先爬升到返航高度三十公尺，再飛回返航點降落。'); }
+function simGPSLoss() {
+  const wasManual = drone.ctrl === 'manual'; if (!wasManual) { ensureAirborne(V(6, 8, 6)); drone.ctrl = 'demo'; demo.seq = []; }
+  if (wind.base < 5) wind.base = 6;
+  drone.mode = 'ATTI'; drone.sats = 3; followTarget = targets.main; setCamMode('follow', 'side');
+  toast('🛰️ GPS 訊號遺失！進入姿態模式，無人機開始隨風漂移', 'bad'); Sound.warn();
+  Speech.speak('GPS 訊號遺失，進入姿態模式。無人機不會自動定點，正在隨風漂移，飛手必須小幅度反向打桿修正。');
+  setTimeout(() => { drone.mode = 'GPS'; drone.sats = 17; toast('✔ GPS 訊號恢復，回到定位模式', 'ok'); Sound.ok(); if (!wasManual && drone.ctrl === 'demo') setCtrl('auto'); }, 9000);
+}
+function simLowBattery() {
+  if (drone.ctrl === 'idle') setCtrl('auto'); ensureAirborne(V(-20, 10, -20)); drone.battery = 22; drone.warned25 = true; followTarget = targets.main; setCamMode('follow', 'chase');
+  toast('🪫 電量 22%：低於返航所需電量，自動返航！', 'bad');
+  Speech.speak('電量低於百分之二十五，系統估算剩餘電量僅夠返航，自動啟動低電量返航。'); startRTH('🪫 低電量自動返航', drone.ctrl === 'manual' ? 'manual' : 'auto');
+}
+
+/* 測驗 */
+function runQuiz(box) {
+  let i = 0, score = 0;
+  const show = () => {
+    if (i >= quiz.length) {
+      const pass = score >= 8; box.innerHTML = `<div style="text-align:center;padding:16px 4px"><div style="font-size:54px">${pass ? '🏆' : '📚'}</div><h3 style="margin:6px 0">得分 ${score} / ${quiz.length}</h3><p>${pass ? '恭喜！你已具備合格飛手的基本知識，記得持續練習並遵守法規。' : '再複習一下各單元的重點，相信你下次一定可以！'}</p><button class="btn warm" id="qAgain">🔁 再測一次</button></div>`;
+      $('#qAgain').onclick = () => runQuiz(box); if (pass) Sound.fanfare(); Speech.speak(`測驗結束，你的得分是 ${score} 分。${pass ? '恭喜通過！' : '再接再厲！'}`); return;
+    }
+    const Q = quiz[i];
+    box.innerHTML = `<div class="prog"><div style="width:${i / quiz.length * 100}%"></div></div><p style="color:#9db1c7;font-size:13px">第 ${i + 1} 題 / 共 ${quiz.length} 題　目前得分 ${score}</p><h4 style="font-size:16px;color:#fff;margin:6px 0 10px">${Q.q}</h4>` + Q.o.map((o, k) => `<button class="qopt" data-k="${k}">${'ABCD'[k]}. ${o}</button>`).join('') + `<div id="qx"></div>`;
+    Speech.speak(`第 ${i + 1} 題。${Q.q}`);
+    box.querySelectorAll('.qopt').forEach(b => b.onclick = () => {
+      if (box.dataset.lock === '1') return; box.dataset.lock = '1';
+      const k = +b.dataset.k, ok = k === Q.a; if (ok) { score++; Sound.ok(); } else Sound.bad();
+      box.querySelectorAll('.qopt').forEach((x, j) => { if (j === Q.a) x.classList.add('right'); else if (j === k) x.classList.add('wrong'); });
+      $('#qx').innerHTML = `<div class="qexp">${ok ? '✔ 答對了！' : '✖ 答錯了。'}${Q.e}</div><div style="margin-top:10px;text-align:right"><button class="btn warm" id="qNext">${i === quiz.length - 1 ? '看結果' : '下一題 ▶'}</button></div>`;
+      Speech.speak((ok ? '答對了！' : '答錯了。') + Q.e);
+      $('#qNext').onclick = () => { box.dataset.lock = '0'; i++; show(); };
+    });
+  };
+  box.dataset.lock = '0'; show();
+}
+
+/* 場景導覽 */
+const tourStops = [
+  { key: 'pad', text: '這是中央起降坪，H 字是訓練機的起飛點與返航點，橘色三角錐圍起來的是飛行管制區。' },
+  { key: 'gcs', text: '這是地面控制站，三台螢幕分別顯示飛行遙測、雷達地圖，以及訓練機傳回的即時影像。旁邊的追蹤天線會自動對準訓練機。' },
+  { key: 'whiteboard', text: '戶外教學白板會顯示目前單元的重點，兩位學員正在做筆記。' },
+  { key: 'weather', text: '氣象站有風杯式風速計、風向標和百葉箱，看板會即時判斷是否適合飛行。' },
+  { key: 'classroom', text: '教學大樓是學科教室，屋頂的雷達正在旋轉掃描，正面的跑馬燈播放飛行安全守則。' },
+  { key: 'hangar', text: '機庫裡停放固定翼無人機，技師在這裡保養維修，前方是物流無人機的起降點。' },
+  { key: 'charger', text: '電池充電站正在為鋰電池平衡充電，螢幕會顯示每一芯的電壓。' },
+  { key: 'sock', text: '紅白相間的風向袋，袋子吹得越平直，代表風越強。' },
+  { key: 'farm', text: '植保無人機正在農田上方來回噴灑，旁邊的陳伯正在觀看。' },
+  { key: 'deliv', text: '物流無人機會把包裹送到這個投遞點，收件人林小姐正在等待。' },
+];
+let tour = null;
+function startTour() { stopTour(true); tour = { i: 0, timer: null }; nextStop(); }
+function nextStop() {
+  if (!tour) return; if (tour.i >= tourStops.length) { stopTour(true); goHome(); toast('導覽結束，開始學習第一單元吧！', 'ok'); return; }
+  const s = tourStops[tour.i++], P = POIS[s.key]; flyTo(P.cam[0], P.cam[1], 2.2); toast(`📍 ${P.title}`);
+  let ended = false; const go = () => { if (ended || !tour) return; ended = true; clearTimeout(tour.timer); tour.timer = setTimeout(nextStop, 900); };
+  if (Speech.on && Speech.supported) { Speech.speak(s.text, { onend: go }); tour.timer = setTimeout(go, 4000 + s.text.length * 330); }
+  else tour.timer = setTimeout(go, 3000 + s.text.length * 120);
+}
+function stopTour(silent) { if (tour) { clearTimeout(tour.timer); tour = null; if (!silent) { Speech.stop(); toast('已停止導覽'); } } }
+
+/* ============================== 介面事件 ============================== */
+$('#btnHome').onclick = () => { Sound.click(); goHome(); };
+$('#btnCam').onclick = () => { Sound.click(); cycleCam(); };
+function cycleCam() { if (camMode === 'orbit') { followTarget = followTarget || targets.main; setCamMode('follow', 'chase'); } else if (camMode === 'follow') { followTarget = targets.main; setCamMode('fpv'); } else { setCamMode('orbit'); flyTo(drone.pos.clone().add(V(8, 6, 10)), drone.pos.clone(), 0.8); } }
+$('#btnLabels').onclick = () => { labelsOn = !labelsOn; poiLabels.forEach(l => l.visible = labelsOn); $('#btnLabels').classList.toggle('off', !labelsOn); Sound.click(); };
+$('#btnVoice').onclick = () => { Speech.on = !Speech.on; if (!Speech.on) Speech.stop(); $('#btnVoice').classList.toggle('off', !Speech.on); toast(Speech.on ? '🗣️ 語音朗讀：開' : '語音朗讀：關'); };
+$('#btnSound').onclick = async () => { await Sound.init(); Sound.setOn(!Sound.on); $('#btnSound').classList.toggle('off', !Sound.on); $('#btnSound').firstChild.textContent = Sound.on ? '🔊' : '🔇'; };
+$('#navToggle').onclick = () => $('#nav').classList.toggle('open');
+$('#grab').onclick = () => { $('#panel').classList.toggle('min'); document.body.classList.toggle('pmin', $('#panel').classList.contains('min')); };
+$('#hudToggle').onclick = () => { $('#hud').classList.toggle('collapsed'); $('#hudToggle').textContent = $('#hud').classList.contains('collapsed') ? '▸' : '▾'; };
+if (isSmall()) { $('#hud').classList.add('collapsed'); $('#hudToggle').textContent = '▸'; }
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  keys[e.code] = true;
+  if (curLesson === 11 && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  if (curLesson === 11) { if (e.code === 'KeyT') manualTakeoff(); if (e.code === 'KeyG') manualLand(); if (e.code === 'KeyH') startRTH('一鍵返航啟動', 'manual'); }
+  if (e.code === 'KeyC') cycleCam();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+function makeJoy(el, st) {
+  const knob = el.querySelector('.knob'); let id = null;
+  const move = e => { const r = el.getBoundingClientRect(); let dx = (e.clientX - r.left - r.width / 2) / (r.width / 2), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2); const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } st.x = dx; st.y = -dy; knob.style.transform = `translate(calc(-50% + ${dx * r.width * 0.36}px), calc(-50% + ${dy * r.height * 0.36}px))`; };
+  el.addEventListener('pointerdown', e => { id = e.pointerId; el.setPointerCapture(id); move(e); e.preventDefault(); });
+  el.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
+  const end = e => { if (e.pointerId !== id) return; id = null; st.x = 0; st.y = 0; knob.style.transform = 'translate(-50%,-50%)'; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+makeJoy($('#joyL'), joy.L); makeJoy($('#joyR'), joy.R);
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight);
+  document.body.classList.toggle('desk', !isSmall());
+});
+
+/* HUD 文字 */
+const hEls = ['hAlt', 'hSpd', 'hBat', 'hVs', 'hHdg', 'hDist', 'hSat', 'hMode', 'hVolt', 'hudStatus'].reduce((o, k) => (o[k] = document.getElementById(k), o), {});
+function updateHUD() {
+  const hs = Math.hypot(drone.vel.x, drone.vel.z), hdg = (((-drone.yaw * 180 / Math.PI) % 360) + 360) % 360;
+  hEls.hAlt.textContent = drone.pos.y.toFixed(1); hEls.hSpd.textContent = hs.toFixed(1); hEls.hBat.textContent = drone.battery.toFixed(0);
+  hEls.hBat.style.color = drone.battery > 25 ? '#fff' : drone.battery > 12 ? '#fbbf24' : '#f87171';
+  hEls.hVs.textContent = drone.vel.y.toFixed(1); hEls.hHdg.textContent = hdg.toFixed(0).padStart(3, '0') + '°';
+  hEls.hDist.textContent = Math.hypot(drone.pos.x - drone.home.x, drone.pos.z - drone.home.z).toFixed(0) + ' m';
+  hEls.hSat.textContent = drone.sats; hEls.hSat.style.color = drone.sats < 6 ? '#f87171' : '';
+  hEls.hMode.textContent = drone.mode; hEls.hMode.style.color = drone.mode === 'ATTI' ? '#fbbf24' : '';
+  hEls.hVolt.textContent = (6 * (3.5 + 0.7 * drone.battery / 100)).toFixed(1) + 'V';
+  hEls.hudStatus.textContent = (drone.armed ? '🟢 ' : '⚪ ') + drone.status + (mission.active ? `　｜ 任務：下一道 ${mission.next + 1} 號門　${(elapsed - mission.t0).toFixed(1)} s` : '');
+  if (!$('#hud').classList.contains('collapsed')) drawHUDCanvas();
+}
+
+/* ============================== 世界更新 ============================== */
+function updateWorld(dt, t) {
+  // 風向袋
+  const ws = wind.speed, downYaw = Math.atan2(wind.vec.x, wind.vec.z);
+  sock.yawG.rotation.y += angDiff(sock.yawG.rotation.y, downYaw + Math.sin(t * 3) * 0.06) * damp(2, dt);
+  const lift = clamp(ws / 7.7, 0.08, 1); sock.liftG.rotation.x = lerp(sock.liftG.rotation.x, -lift * Math.PI / 2 + Math.sin(t * 5) * 0.05 * lift, damp(2, dt));
+  // 風速計與風向標
+  wx.anem.rotation.y -= ws * 1.6 * dt;
+  wx.vane.rotation.y += angDiff(wx.vane.rotation.y, Math.atan2(-wind.vec.x, -wind.vec.z)) * damp(3, dt);
+  // 旗幟
+  const flagYaw = Math.atan2(-wind.vec.z, wind.vec.x);
+  flags.forEach(f => {
+    f.mesh.rotation.y += angDiff(f.mesh.rotation.y, flagYaw) * damp(1.5, dt);
+    const pa = f.mesh.geometry.attributes.position, amp = 0.1 + Math.min(ws, 12) * 0.025, sp = 3 + ws * 0.6, droop = clamp(1 - ws / 6, 0, 0.8);
+    for (let i = 0; i < pa.count; i++) { const x = f.base[i * 3], y = f.base[i * 3 + 1]; pa.setZ(i, Math.sin(x * 2.4 - t * sp + f.phase) * amp * (x / 2.4)); pa.setY(i, y - droop * x * 0.45); pa.setX(i, x * (1 - droop * 0.15)); }
+    pa.needsUpdate = true; f.mesh.geometry.computeVertexNormals();
+  });
+  // 雷達、風扇、障礙燈
+  classroom.radar.rotation.y += dt * 1.3;
+  classroom.fans.forEach(f => f.rotation.y += dt * 14);
+  classroom.obLight.material.emissiveIntensity = Math.sin(t * 3) > 0.3 ? 3 : 0.2;
+  pole.top.material.emissiveIntensity = Math.sin(t * 3 + 1) > 0.3 ? 3 : 0.2;
+  van.dishG.rotation.y += dt * 0.4; van.beacon.material.emissiveIntensity = Math.sin(t * 8) > 0 ? 3 : 0.3;
+  // 追蹤天線
+  gcs.head.lookAt(drone.pos.x, drone.pos.y + 0.5, drone.pos.z);
+  // 雲
+  clouds.forEach(c => { c.position.x += wind.vec.x * 0.4 * dt + 0.3 * dt; c.position.z += wind.vec.z * 0.4 * dt; if (c.position.x > 320) c.position.x = -320; if (c.position.x < -320) c.position.x = 320; if (c.position.z > 320) c.position.z = -320; if (c.position.z < -320) c.position.z = 320; });
+  // 螺旋槳
+  propList.forEach(p => { p.pivot.rotation.y += p.spin * (p.level * 95 + (p.level > 0.01 ? 6 : 0)) * dt; p.blur.material.opacity = clamp(p.level * 0.55, 0, 0.45); p.blade.visible = p.level < 0.5 || Math.random() > 0.4; });
+  // 收件人揮手
+  if (deliv.g.position.distanceTo(recipient.g.position) < 14 && deliv.g.position.y < 8 && recipient.waveT <= 0) recipient.waveT = 2.5;
+}
+
+/* ============================== 主迴圈 ============================== */
+const clock = new THREE.Clock();
+let elapsed = 0, frame = 0, accA = 0, accB = 0, accC = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05); elapsed += dt; frame++;
+  updateWind(elapsed);
+  updateMainDrone(dt);
+  delivFly.update(dt); deliv.props.forEach(p => p.level = delivFly.level);
+  sprayFly.update(dt); sprayer.props.forEach(p => p.level = sprayFly.level); updateSpray(dt);
+  updateFixedWing(dt); updateCars(dt); updateRain(dt);
+  updatePeople(dt, elapsed); updateWorld(dt, elapsed); updateForces();
+  updateFPVCam(); updateCamera(dt);
+  Sound.update(dt);
+  accA += dt; accB += dt; accC += dt;
+  if (accA > 0.1) { accA = 0; drawTelemetry(); drawMap(); drawFPVOverlay(); updateHUD(); }
+  if (accB > 0.05) { drawLED(accB); accB = 0; }
+  if (accC > 0.5) { drawWeather(); drawCharger(accC); drawLaptop(); accC = 0; }
+  if (frame % 2 === 0) {
+    const vis = D.root.visible; D.root.visible = false; gcs.fpvMon.s.mesh.visible = false; fpvOverlay.mesh.visible = false;
+    renderer.setRenderTarget(fpvRT); renderer.render(scene, fpvCam); renderer.setRenderTarget(null);
+    D.root.visible = vis; gcs.fpvMon.s.mesh.visible = true; fpvOverlay.mesh.visible = true;
+  }
+  renderer.render(scene, camera); labelRenderer.render(scene, camera);
+}
+
+/* ============================== 啟動 ============================== */
+buildNav();
+drawWhiteboard(LESSONS[0]);
+drawWeather(); drawCharger(0); drawLED(0);
+Speech.init();
+animate();
+const go = $('#goBtn'); go.disabled = false; go.textContent = '進入學院 ▶'; $('#loadMsg').textContent = window.Tone ? '3D 場景已就緒（建議開啟喇叭）' : '3D 場景已就緒（音效函式庫未載入，將以靜音模式進行）';
+go.onclick = async () => {
+  $('#start').style.display = 'none';
+  await Sound.init(); Sound.setOn(true);
+  goLesson(0);
+};
+</script>
+</body>
+</html>
